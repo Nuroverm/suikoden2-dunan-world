@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幻想水浒传 II · 杜南大世界 HUD</title>
+  <link rel="stylesheet" href="https://testingcf.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+  <style>
+    /* ============================================================
+       语义色彩系统（萃取自官方动画星夜篝火KV、杜南羊皮纸地图与辉盾立绘）
+       ============================================================ */
+    :root {
+      --c-bg-deep: #0b1224;
+      --c-surface: #121c36;
+      --c-surface-elevated: #1a2748;
+      --c-surface-glass: rgba(18, 28, 54, 0.88);
+      --c-primary: #e6a83a;
+      --c-primary-soft: rgba(230, 168, 58, 0.16);
+      --c-secondary: #4aa8d8;
+      --c-secondary-soft: rgba(74, 168, 216, 0.16);
+      --c-parchment: #f3ebd8;
+      --c-text: #eef2fa;
+      --c-text-muted: #93a4c3;
+      --c-border: rgba(230, 168, 58, 0.24);
+      --c-border-subtle: rgba(148, 163, 184, 0.18);
+      --c-danger: #e05656;
+      --c-danger-soft: rgba(224, 86, 86, 0.16);
+      --c-success: #3fb984;
+      --c-success-soft: rgba(63, 185, 132, 0.16);
+      --c-warning: #f0b44c;
+      --shadow-panel: 0 12px 32px rgba(4, 8, 20, 0.55), 0 2px 8px rgba(4, 8, 20, 0.35);
+      --shadow-card: 0 4px 16px rgba(5, 10, 24, 0.36);
+      --shadow-glow-primary: 0 0 18px rgba(230, 168, 58, 0.28);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: transparent;
+      color: var(--c-text);
+      line-height: 1.5;
+      padding: 6px;
+    }
+
+    body.standalone-preview {
+      background: radial-gradient(circle at 20% 10%, #17274d 0%, #090f1f 60%, #050914 100%);
+      min-height: 100vh;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hud-shell {
+      width: 100%;
+      max-width: 920px;
+      background: linear-gradient(165deg, rgba(16, 26, 52, 0.97) 0%, rgba(10, 16, 33, 0.98) 100%);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hud-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(230, 168, 58, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 0%, rgba(74, 168, 216, 0.12), transparent 36%);
+    }
+
+    /* 顶部状态栏 */
+    .hud-header {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, rgba(230, 168, 58, 0.12) 0%, rgba(18, 28, 54, 0.9) 50%, rgba(74, 168, 216, 0.12) 100%);
+      border-bottom: 1px solid var(--c-border);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rune-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-primary) 0%, #b7771b 48%, var(--c-secondary) 100%);
+      display: grid;
+      place-items: center;
+      color: #0b1224;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: var(--shadow-glow-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--c-parchment);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--c-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(11, 18, 36, 0.72);
+      border: 1px solid var(--c-border-subtle);
+      font-size: 12px;
+      color: var(--c-parchment);
+      white-space: nowrap;
+    }
+
+    .metric-pill i { color: var(--c-primary); font-size: 11px; }
+    .metric-pill.secondary i { color: var(--c-secondary); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--c-border-subtle);
+      color: var(--c-text);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:hover {
+      background: var(--c-primary-soft);
+      border-color: var(--c-primary);
+      color: var(--c-parchment);
+    }
+
+    /* 四拍核心循环引导条 */
+    .loop-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(8, 13, 27, 0.78);
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+
+    .loop-step {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .loop-step:hover, .loop-step.active {
+      background: var(--c-primary-soft);
+      border-color: rgba(230, 168, 58, 0.45);
+    }
+
+    .loop-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(230, 168, 58, 0.22);
+      color: var(--c-primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .loop-text-main { font-size: 12px; font-weight: 600; color: var(--c-parchment); }
+    .loop-text-sub { font-size: 10px; color: var(--c-text-muted); }
+
+    /* 主导航标签 */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 14px 0;
+      border-bottom: 1px solid var(--c-border-subtle);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--c-text-muted);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover { color: var(--c-parchment); }
+    .nav-tab.active {
+      color: var(--c-primary);
+      border-bottom-color: var(--c-primary);
+      background: linear-gradient(180deg, transparent 0%, rgba(230, 168, 58, 0.09) 100%);
+    }
+
+    /* 主内容区 */
+    .hud-body {
+      padding: 14px 16px 16px;
+      position: relative;
+    }
+
+    .tab-pane { display: none; animation: fadeSlide 200ms ease; }
+    .tab-pane.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用卡片与排版 */
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-highlight {
+      border-color: rgba(230, 168, 58, 0.42);
+      background: linear-gradient(160deg, rgba(26, 39, 72, 0.92), rgba(16, 26, 52, 0.96));
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--c-parchment);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title i { color: var(--c-primary); margin-right: 5px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--c-primary-soft);
+      color: var(--c-primary);
+      border: 1px solid rgba(230, 168, 58, 0.3);
+    }
+    .tag.blue { background: var(--c-secondary-soft); color: var(--c-secondary); border-color: rgba(74, 168, 216, 0.32); }
+    .tag.green { background: var(--c-success-soft); color: var(--c-success); border-color: rgba(63, 185, 132, 0.32); }
+    .tag.red { background: var(--c-danger-soft); color: var(--c-danger); border-color: rgba(224, 86, 86, 0.32); }
+
+    /* 情境行动指令按钮 */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .action-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--c-surface-elevated);
+      border: 1px solid var(--c-border-subtle);
+      color: var(--c-text);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--c-primary);
+      background: linear-gradient(135deg, rgba(230, 168, 58, 0.16), rgba(26, 39, 72, 0.95));
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .action-btn.primary {
+      border-color: rgba(230, 168, 58, 0.5);
+      background: linear-gradient(135deg, rgba(230, 168, 58, 0.22), rgba(26, 39, 72, 0.92));
+    }
+
+    .action-btn.danger {
+      border-color: rgba(224, 86, 86, 0.48);
+      background: linear-gradient(135deg, rgba(224, 86, 86, 0.2), rgba(26, 39, 72, 0.92));
+    }
+
+    .action-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(230, 168, 58, 0.15);
+      color: var(--c-primary);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .action-btn.danger .action-icon { background: var(--c-danger-soft); color: var(--c-danger); }
+    .action-btn.blue .action-icon { background: var(--c-secondary-soft); color: var(--c-secondary); }
+
+    .action-label { font-size: 13px; font-weight: 700; color: var(--c-parchment); }
+    .action-desc { font-size: 11px; color: var(--c-text-muted); margin-top: 2px; }
+
+    /* 传闻板 */
+    .rumor-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 18, 36, 0.58);
+      border: 1px solid var(--c-border-subtle);
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    .mini-go-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(74, 168, 216, 0.45);
+      background: var(--c-secondary-soft);
+      color: var(--c-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .mini-go-btn:hover {
+      background: var(--c-secondary);
+      color: #0b1224;
+    }
+
+    /* 进度条 */
+    .bar-row { margin-bottom: 9px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--c-parchment);
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c-primary), #f7ce76);
+      transition: width 300ms ease;
+    }
+    .bar-fill.blue { background: linear-gradient(90deg, #2d7eb8, var(--c-secondary)); }
+    .bar-fill.red { background: linear-gradient(90deg, #a83232, var(--c-danger)); }
+    .bar-fill.green { background: linear-gradient(90deg, #248a5f, var(--c-success)); }
+
+    /* 杜南互动大地图 */
+    .map-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+      background: #dfd3b8 url("../assets/04_世界观_纹章_地图与封面/Dunan (S2 HDR map).png") center / cover no-repeat;
+      box-shadow: inset 0 0 40px rgba(34, 24, 12, 0.45);
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff8e7;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+      z-index: 2;
+    }
+
+    .map-pin.highland { background: #c93838; }
+    .map-pin.alliance { background: #2d79c7; }
+    .map-pin.player { background: #e6a83a; width: 17px; height: 17px; }
+    .map-pin.neutral { background: #3b9c6e; }
+
+    .map-pin:hover, .map-pin.selected {
+      transform: translate(-50%, -50%) scale(1.45);
+      box-shadow: 0 0 0 4px rgba(230, 168, 58, 0.45);
+      z-index: 5;
+    }
+
+    .map-pin.current::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 2px solid #ffe08a;
+      animation: pulseRing 1.7s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .map-pin-label {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 18, 36, 0.85);
+      color: var(--c-parchment);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .map-pin:hover .map-pin-label,
+    .map-pin.selected .map-pin-label,
+    .map-pin.current .map-pin-label { opacity: 1; }
+
+    .map-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--c-text-muted);
+      margin-top: 8px;
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+    /* 小队 6 人编成 */
+    .party-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .party-slot {
+      background: rgba(11, 18, 36, 0.65);
+      border: 1px dashed var(--c-border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .party-slot.filled {
+      border-style: solid;
+      border-color: rgba(230, 168, 58, 0.38);
+      background: linear-gradient(145deg, rgba(26, 39, 72, 0.85), rgba(14, 22, 44, 0.9));
+    }
+
+    /* 宿星石板网格 */
+    .stars-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .filter-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--c-border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--c-text-muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--c-primary-soft);
+      border-color: var(--c-primary);
+      color: var(--c-primary);
+      font-weight: 700;
+    }
+
+    .search-input {
+      background: rgba(11, 18, 36, 0.78);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--c-text);
+      padding: 5px 10px;
+      font-size: 12px;
+      width: 180px;
+    }
+
+    .stars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--c-primary) rgba(255, 255, 255, 0.06);
+    }
+    .stars-grid::-webkit-scrollbar { width: 7px; }
+    .stars-grid::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 999px; }
+    .stars-grid::-webkit-scrollbar-thumb { background: rgba(230, 168, 58, 0.55); border-radius: 999px; }
+    .stars-grid::-webkit-scrollbar-thumb:hover { background: var(--c-primary); }
+
+    .star-card {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 18, 36, 0.62);
+      border: 1px solid var(--c-border-subtle);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .star-card.recruited {
+      border-color: rgba(230, 168, 58, 0.55);
+      background: linear-gradient(145deg, rgba(230, 168, 58, 0.14), rgba(16, 26, 52, 0.92));
+    }
+
+    .star-card.rumored {
+      border-color: rgba(74, 168, 216, 0.45);
+    }
+
+    .star-card:hover { transform: translateY(-1px); border-color: var(--c-primary); }
+
+    /* 预览演示条（仅独立浏览器模式下显示） */
+    .preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(74, 168, 216, 0.12);
+      border-top: 1px solid rgba(74, 168, 216, 0.3);
+      font-size: 11px;
+      color: var(--c-parchment);
+    }
+    body.standalone-preview .preview-bar { display: flex; }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(11, 18, 36, 0.96);
+      border: 1px solid var(--c-primary);
+      color: var(--c-parchment);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      box-shadow: var(--shadow-panel);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 240ms ease;
+      z-index: 999;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .collapsed .loop-ribbon,
+    .collapsed .nav-tabs,
+    .collapsed .hud-body,
+    .collapsed .preview-bar { display: none !important; }
+
+    @media (max-width: 720px) {
+      .loop-ribbon { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-2-eq, .grid-3, .action-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-shell" id="hudShell">
+    <!-- 顶部状态条 -->
+    <div class="hud-header">
+      <div class="brand-block">
+        <div class="rune-badge" title="始源之纹章 · 辉盾与黑刃"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <div class="brand-title">幻想水浒传 II · 杜南大世界</div>
+          <div class="brand-sub">
+            <span id="hdrDate">太阳历 460年 4月12日 · 夜</span>
+            <span>|</span>
+            <span id="hdrWeather">星夜微风</span>
+            <span>|</span>
+            <span id="hdrLocation">凯洛镇 · 东境山坡</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-metrics">
+        <span class="metric-pill"><i class="fa-solid fa-coins"></i> <b id="hdrPotch">2,000</b> 波奇</span>
+        <span class="metric-pill secondary"><i class="fa-solid fa-star"></i> 宿星 <b id="hdrStars">2 / 108</b></span>
+        <span class="metric-pill"><i class="fa-solid fa-heart-pulse"></i> HP <b id="hdrHp">120/120</b></span>
+        <div class="header-controls">
+          <button class="icon-btn" id="btnCollapse" title="折叠 / 展开游戏面板">
+            <i class="fa-solid fa-chevron-up" id="collapseIcon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 四拍核心循环导航条（新手一眼看懂怎么玩） -->
+    <div class="loop-ribbon">
+      <div class="loop-step active" data-jump="tab-play">
+        <div class="loop-num">1</div>
+        <div>
+          <div class="loop-text-main">探索与传闻</div>
+          <div class="loop-text-sub">逛23城 · 听酒馆流言</div>
+        </div>
+      </div>
+      <div class="loop-step" data-jump="tab-stars">
+        <div class="loop-num">2</div>
+        <div>
+          <div class="loop-text-main">结缘与跑商</div>
+          <div class="loop-text-sub">招108星 · 赚波奇锻神兵</div>
+        </div>
+      </div>
+      <div class="loop-step" data-jump="tab-hq">
+        <div class="loop-num">3</div>
+        <div>
+          <div class="loop-text-main">城塞与羁绊</div>
+          <div class="loop-text-sub">建北窗 · 料理/温泉/双星</div>
+        </div>
+      </div>
+      <div class="loop-step" data-jump="tab-party">
+        <div class="loop-num">4</div>
+        <div>
+          <div class="loop-text-main">战役与改命</div>
+          <div class="loop-text-sub">6人战 · 单挑 · 改写悲剧</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主标签页 -->
+    <div class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="tab-play"><i class="fa-solid fa-compass"></i> 行动与传闻</button>
+      <button class="nav-tab" data-tab="tab-map"><i class="fa-solid fa-map-location-dot"></i> 杜南大地图 (23城)</button>
+      <button class="nav-tab" data-tab="tab-party"><i class="fa-solid fa-swords"></i> 小队与同伴</button>
+      <button class="nav-tab" data-tab="tab-stars"><i class="fa-solid fa-book-sparkles"></i> 百八宿星石板</button>
+      <button class="nav-tab" data-tab="tab-hq"><i class="fa-solid fa-chess-rook"></i> 城塞与六大势力</button>
+      <button class="nav-tab" data-tab="tab-guide"><i class="fa-solid fa-circle-question"></i> 新手秒懂指南</button>
+    </div>
+
+    <!-- 主体内容 -->
+    <div class="hud-body">
+      <!-- TAB 1: 行动与传闻（核心循环操作台） -->
+      <section class="tab-pane active" id="tab-play">
+        <div class="grid-2">
+          <!-- 左：动态情境指令盘 -->
+          <div class="card card-highlight">
+            <div class="card-title">
+              <span><i class="fa-solid fa-gamepad"></i>当下可玩 · 快捷行动指令盘</span>
+              <span class="tag" id="engineModeTag">自由探索</span>
+            </div>
+            <div id="contextActionContainer"></div>
+          </div>
+
+          <!-- 右：当前章节 + 传闻板 -->
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+              <div class="card-title">
+                <span><i class="fa-solid fa-scroll"></i>当前时代洪流（可随时暂缓）</span>
+                <span class="tag blue" id="chapterStatusTag">进行中</span>
+              </div>
+              <div style="font-size:13px; font-weight:700; color:var(--c-parchment); margin-bottom:4px;" id="chapterName">
+                第一章 · 断崖誓言与暗夜突袭
+              </div>
+              <div style="font-size:12px; color:var(--c-text-muted); margin-bottom:10px;" id="eraSituation">
+                边境暗流涌动，海兰德与都市同盟停战协议摇摇欲坠
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="mini-go-btn" onclick="sendAction('【推进主线线索】我想顺着当前局势，继续调查并推进本章的关键事件。')">
+                  <i class="fa-solid fa-forward"></i> 推进本章线索
+                </button>
+                <button class="mini-go-btn" style="border-color:rgba(230,168,58,0.45); color:var(--c-primary); background:var(--c-primary-soft);"
+                  onclick="sendAction('【自由漫游】先暂缓主线大事，我想在附近自由逛逛、结识旅人或打听有趣的支线奇遇。')">
+                  <i class="fa-solid fa-feather"></i> 暂缓主线 · 自由逛
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span><i class="fa-solid fa-bullhorn"></i>杜南动态传闻板</span>
+                <span style="font-size:11px; color:var(--c-text-muted);">点击即可追查</span>
+              </div>
+              <div id="rumorList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="card-title">
+            <span><i class="fa-solid fa-wand-magic-sparkles"></i>历史蝴蝶效应记录</span>
+            <span style="font-size:11px; color:var(--c-text-muted);">你的每次改写都会永久改变杜南格局</span>
+          </div>
+          <div id="butterflyList" style="font-size:12px; color:var(--c-text-muted);"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 杜南23城大地图 -->
+      <section class="tab-pane" id="tab-map">
+        <div class="grid-2">
+          <div>
+            <div class="map-stage" id="dunanMapStage"></div>
+            <div class="map-legend">
+              <span><span class="dot" style="background:#c93838;"></span>海兰德王国</span>
+              <span><span class="dot" style="background:#2d79c7;"></span>都市同盟</span>
+              <span><span class="dot" style="background:#e6a83a;"></span>北窗本据地</span>
+              <span><span class="dot" style="background:#3b9c6e;"></span>中立/域外邦国</span>
+              <span><i class="fa-regular fa-circle-dot" style="color:var(--c-primary);"></i> 光环 = 当前位置</span>
+            </div>
+          </div>
+
+          <div class="card card-highlight" id="regionDetailCard">
+            <div class="card-title">
+              <span><i class="fa-solid fa-location-dot"></i><span id="regName">凯洛镇</span></span>
+              <span class="tag" id="regFaction">海兰德王国</span>
+            </div>
+            <div style="font-size:11px; color:var(--c-text-muted); margin-bottom:8px;" id="regEn">Kyaro Town</div>
+            <p style="font-size:12.5px; color:var(--c-parchment); margin-bottom:12px;" id="regDesc"></p>
+            <div style="font-size:12px; color:var(--c-text-muted); margin-bottom:12px;" id="regTradeHint"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="action-btn primary" style="flex:1; padding:8px 10px;" id="btnTravelHere">
+                <div class="action-icon"><i class="fa-solid fa-route"></i></div>
+                <div>
+                  <div class="action-label">启程前往此地</div>
+                  <div class="action-desc">自动演绎沿途风貌与进城见闻</div>
+                </div>
+              </button>
+              <button class="action-btn blue" style="flex:1; padding:8px 10px;" id="btnRumorHere">
+                <div class="action-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                <div>
+                  <div class="action-label">打听当地宿星与商机</div>
+                  <div class="action-desc">在当地酒馆收集线索与特产行情</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 主角、6人小队与平等同伴关系 -->
+      <section class="tab-pane" id="tab-party">
+        <div class="grid-2-eq">
+          <div class="card card-highlight">
+            <div class="card-title">
+              <span><i class="fa-solid fa-user-shield"></i>主角状态 · 利奥（天魁星）</span>
+              <span class="tag" id="riouLvTag">Lv.5</span>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span>生命值（HP）</span><b id="valRiouHp">120 / 120</b></div>
+              <div class="bar-track"><div class="bar-fill green" id="barRiouHp" style="width:100%"></div></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:12px;">
+              <div style="padding:8px 10px; border-radius:8px; background:rgba(11,18,36,0.62); border:1px solid var(--c-border-subtle);">
+                <div style="color:var(--c-text-muted); font-size:11px;">佩带武器</div>
+                <div style="color:var(--c-parchment); font-weight:700;" id="valWeapon">玄觉双拐 Lv.1</div>
+              </div>
+              <div style="padding:8px 10px; border-radius:8px; background:rgba(11,18,36,0.62); border:1px solid var(--c-border-subtle);">
+                <div style="color:var(--c-text-muted); font-size:11px;">持有纹章</div>
+                <div style="color:var(--c-primary); font-weight:700;" id="valRunes">未觉醒</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-users-rectangle"></i>6人出战小队（前排3 / 后排3）</span>
+              <button class="mini-go-btn" onclick="sendAction('【调整小队编成】我想回酒馆或营地调整当前的6人出战小队成员。')">调整编队</button>
+            </div>
+            <div style="font-size:11px; color:var(--c-text-muted); margin-bottom:6px;">前排（近战突击）</div>
+            <div class="party-grid" id="frontRowGrid" style="margin-bottom:10px;"></div>
+            <div style="font-size:11px; color:var(--c-text-muted); margin-bottom:6px;">后排（远程/魔法支援）</div>
+            <div class="party-grid" id="backRowGrid"></div>
+            <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--c-border-subtle);">
+              <div style="font-size:11px; color:var(--c-primary); font-weight:700; margin-bottom:5px;">
+                <i class="fa-solid fa-bolt"></i> 当前已激活合体技
+              </div>
+              <div id="uniteSkillsBox" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="card-title">
+            <span><i class="fa-solid fa-address-book"></i>同伴羁绊与行踪（乔伊与其他宿星统一展示）</span>
+            <span style="font-size:11px; color:var(--c-text-muted);">好感 ≥ 80 解锁深层羁绊与专属分支</span>
+          </div>
+          <div class="grid-3" id="companionsGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 108宿星石板 -->
+      <section class="tab-pane" id="tab-stars">
+        <div class="card">
+          <div class="stars-toolbar">
+            <div class="filter-group" id="starFilters">
+              <button class="filter-pill active" data-filter="all">全部 (108)</button>
+              <button class="filter-pill" data-filter="recruited">已招募</button>
+              <button class="filter-pill" data-filter="rumored">已有线索</button>
+              <button class="filter-pill" data-filter="天罡">天罡 36</button>
+              <button class="filter-pill" data-filter="地煞">地煞 72</button>
+            </div>
+            <input type="text" class="search-input" id="starSearch" placeholder="搜索星宿名 / 地点 / 角色..." />
+          </div>
+          <div id="starsCountBar" style="font-size:11.5px; color:var(--c-primary); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>✨ 石板共铭刻 <b>108</b> 位宿星（当前显示 <b>108</b> 位，上下滚动浏览 #001 ~ #108）</span>
+          </div>
+          <div class="stars-grid" id="starsGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 北窗城塞与六大势力 -->
+      <section class="tab-pane" id="tab-hq">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-fort-awesome"></i><span id="hqTitle">北窗古城（未解锁）</span></span>
+              <span class="tag" id="hqLevelTag">Lv.0</span>
+            </div>
+            <div style="display:flex; gap:12px; font-size:12px; color:var(--c-text-muted); margin-bottom:10px;">
+              <span>总兵力：<b style="color:var(--c-parchment);" id="hqTroops">0</b></span>
+              <span>军团士气：<b style="color:var(--c-parchment);" id="hqMorale">75</b></span>
+            </div>
+            <div class="grid-2-eq" id="hqFacilitiesGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span><i class="fa-solid fa-scale-balanced"></i>杜南六大势力外交格局</span></div>
+            <div id="factionsBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: 零门槛新手秒懂指南 -->
+      <section class="tab-pane" id="tab-guide">
+        <div class="grid-2-eq">
+          <div class="card card-highlight">
+            <div class="card-title"><span><i class="fa-solid fa-seedling"></i>没玩过原作？30秒秒懂核心玩法</span></div>
+            <div style="font-size:12.5px; color:var(--c-parchment); display:flex; flex-direction:column; gap:8px;">
+              <div><b>① 你是谁：</b>你是出身东境山城的坚韧少年武者<b>利奥</b>，身边有并肩长大的竹马恋人<b>乔伊</b>、直爽护短的义姐<b>七美</b>，以及全大陆涵盖壮汉、剑豪、骑士与兽人猛将的各色男性宿星同伴。</div>
+              <div><b>② 平时玩什么（四拍循环）：</b><br/>
+                打开<b>「大地图」</b>挑一座城逛 → 去酒馆听传闻、招募性格各异的<b>108宿星</b> → 低买高卖<b>跑商赚波奇</b>、在北窗古城<b>建浴场/料理屋/锻造神兵</b> → 随时决定是否推进<b>8大史诗战役</b>！</div>
+              <div><b>③ 什么是纹章：</b>这个世界的魔法靠把「纹章石」印在手背/额头发动。其中传说中的<b>27真之纹章</b>拥有独立意志，能赋予不老与改写世界的伟力。</div>
+              <div><b>④ 怎么留住乔伊或攻略同伴：</b>在「小队与同伴」里，乔伊与所有 108 宿星采用统一的好感机制——保持<b>好感 ≥ 80</b> 并在关键节点别轻易放手，就能改写原著遗憾、解锁真结局或任意心仪同伴的专属相守结局！</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span><i class="fa-solid fa-hand-fist"></i>经典「宿命单挑」必胜速查表</span></div>
+            <div style="font-size:12.5px; color:var(--c-parchment); display:flex; flex-direction:column; gap:8px;">
+              <p style="color:var(--c-text-muted);">遇到强敌单挑时，仔细读对手的<b>赛前挑衅台词</b>，即可预判对方下一招：</p>
+              <div class="rumor-item" style="margin:0;">
+                <span>🔥 对手<b>嚣张狂笑 / 杀气外露</b> → 对方要出<b>「舍身一击」</b></span>
+                <span class="tag green">你选「攻击」克制！</span>
+              </div>
+              <div class="rumor-item" style="margin:0;">
+                <span>🛡️ 对手<b>沉稳收势 / 冷笑观察</b> → 对方要出<b>「防御」</b></span>
+                <span class="tag red">你选「舍身一击」破防！</span>
+              </div>
+              <div class="rumor-item" style="margin:0;">
+                <span>⚔️ 对手<b>正面压迫 / 稳步递招</b> → 对方要出<b>「攻击」</b></span>
+                <span class="tag blue">你选「防御」弹反！</span>
+              </div>
+              <p style="font-size:11.5px; color:var(--c-primary); margin-top:4px;">
+                <i class="fa-solid fa-sparkles"></i> 小提示：不知道怎么回复 AI 时，直接去<b>「行动与传闻」</b>点按钮，系统会自动帮你组织最地道的角色行动指令！
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 独立预览模式下的状态模拟器 -->
+    <div class="preview-bar">
+      <span><i class="fa-solid fa-flask"></i> <b>本地试玩预览模式</b>（在酒馆中会自动接入实时 MVU 状态）</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="filter-pill" onclick="switchPreviewMode('自由探索')">模拟：自由探索</button>
+        <button class="filter-pill" onclick="switchPreviewMode('单挑')">模拟：宿命单挑</button>
+        <button class="filter-pill" onclick="switchPreviewMode('军团战')">模拟：军团会战</button>
+        <button class="filter-pill" onclick="switchPreviewMode('料理对决')">模拟：料理铁人</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       1. 静态世界数据底座（与 data/dunan_world.json 100% 同步）
+       ============================================================ */
+    const REGIONS = [
+      { id: "kyaro", name: "凯洛镇", en: "Kyaro Town", faction: "highland", x: 74.5, y: 54.0, desc: "海兰德西境宁静山城，利奥、乔伊与七美成长的故乡，玄觉道场与天山峠断崖所在。", trade: "特产线索：镇尾大树藏着神秘红披风飞鼠；周边药草丰富。" },
+      { id: "mercenary_fort", name: "维克多佣兵团砦", en: "Mercenary Fortress", faction: "alliance", x: 65.0, y: 46.5, desc: "都市同盟东境木石要塞，维克多、弗利克、蕾奥娜与艾普尔驻守的前哨。", trade: "行动提示：可在酒馆招募早期同伴、补给装备与打听东境情报。" },
+      { id: "ryube", name: "琉贝村", en: "Ryube Village", faction: "alliance", x: 69.5, y: 42.0, desc: "东方密林边缘的猎户伐木村，旅艺人三姐弟、浪人力丸与猎人基尼森常在此出没。", trade: "特产线索：盛产木材与毛皮；森林深处有白狼犬白丸奇遇。" },
+      { id: "toto", name: "托托村", en: "Toto Village", faction: "alliance", x: 60.5, y: 41.5, desc: "溪流环绕的宁静小村，小女孩皮莉卡居住于此；村后隐藏着封印「始源之纹章」的辛达尔遗迹。", trade: "秘境线索：探索村后石遗迹可触发辉盾与黑刃觉醒。" },
+      { id: "muse", name: "缪斯市", en: "Muse City", faction: "alliance", x: 54.0, y: 35.0, desc: "乔斯顿都市同盟盟主之城，白石拱桥与议事厅林立，由安娜贝尔市长守护。", trade: "跑商行情：高价收盐/古董/铁矿；低价产丝绸与精致首饰。" },
+      { id: "white_deer", name: "白鹿亭", en: "White Deer Inn", faction: "alliance", x: 50.0, y: 43.0, desc: "缪斯西郊温馨旅舍，亚历克斯与希尔达经营，后院深林通往水力辛达尔古墓。", trade: "秘境线索：探索地底古墓可寻得古代秘宝与珍贵药草。" },
+      { id: "coronet", name: "科罗内特镇", en: "Coronet Town", faction: "alliance", x: 58.0, y: 50.5, desc: "杜南湖东北岸帆船渡口，可乘船横渡杜南湖前往库斯库斯与南窗。", trade: "特产线索：码头常有孤高剑豪源主与船夫太昊出没。" },
+      { id: "kuskus", name: "库斯库斯镇", en: "Kuskus Town", faction: "alliance", x: 53.0, y: 62.5, desc: "杜南湖南岸渡口商镇，传奇铁匠铁斋隐居于此，舞娘卡莲与女保镖欧兰活跃在街巷。", trade: "跑商行情：平价淘古董瓷器，酒馆可挑战太昊掷骰子。" },
+      { id: "south_window", name: "南窗市", en: "South Window City", faction: "alliance", x: 47.0, y: 65.5, desc: "湖南石砌重镇，市长格兰梅尔治理，遗迹猎人基利与巨汉僧侣岩铁常驻。", trade: "跑商行情：低价收盐/古董陶器，运往缪斯或托兰利润丰厚。" },
+      { id: "north_window", name: "北窗古城（本据地）", en: "North Window Castle", faction: "player", x: 43.0, y: 58.0, desc: "矗立在杜南湖西岸峭壁上的绝佳城塞，驱逐吸血鬼后成为108宿星汇聚的梦幻家园！", trade: "城塞功能：解锁锻造屋、纹章屋、海耀料理屋、大浴场与侦探社。" },
+      { id: "radat", name: "拉达特镇", en: "Radat Town", faction: "alliance", x: 58.5, y: 67.5, desc: "拥有宏伟水闸的运河商镇，传奇军师修隐居于此，硬币侦探里奇蒙在桥头接单。", trade: "跑商行情：盐与红糖绝佳进货地，交易所行情极度活跃。" },
+      { id: "lakewest", name: "湖西镇", en: "Lakewest Town", faction: "alliance", x: 38.5, y: 53.5, desc: "杜南湖西端静谧水乡，温泉狂人铁老板与知晓奇闻的塔基奶奶居住于此。", trade: "特产线索：盛产果酒，带热腾腾的烤玉米可打动铁老板。" },
+      { id: "two_river", name: "双河市", en: "Two River City", faction: "alliance", x: 30.5, y: 55.0, desc: "人类、狗头人与翼人三族共治的运河奇幻大城，纹章美人珍妮坐镇城中。", trade: "跑商行情：丝绸热销地；化解三族猜忌可获强力联军。" },
+      { id: "kobold_village", name: "狗头人村", en: "Kobold Village", faction: "alliance", x: 27.5, y: 63.0, desc: "双河南方淳朴的狗头人森林聚落，守护着古老神圣的试炼森林。", trade: "奇遇线索：森林深处流传着纯白独角兽的传说。" },
+      { id: "greenhill", name: "绿山市", en: "Greenhill City", faction: "alliance", x: 33.5, y: 38.0, desc: "林荫蔽日的学术名城，以新叶学院闻名，代理市长特蕾莎与剑豪真正守护于此。", trade: "跑商行情：盛产精装典籍与草药，战时粮食紧缺。" },
+      { id: "forest_village", name: "森林村", en: "Forest Village", faction: "neutral", x: 26.0, y: 32.0, desc: "绿山西北浓雾密林中的世外桃源，拳法少女若叶、独角兽与狮鹫栖居之地。", trade: "跑商行情：低价产水晶球，高价收盐与生活物资。" },
+      { id: "matilda", name: "马蒂尔达（岩斧城）", en: "Rockaxe / Matilda", faction: "alliance", x: 45.0, y: 21.5, desc: "极北白垩峭壁上的宏伟骑士要塞，赤骑士卡缪与青骑士米克洛托夫驰名大陆。", trade: "跑商行情：高价收典籍、古董与名酒。" },
+      { id: "highway_village", name: "高速村", en: "Highway Village", faction: "neutral", x: 38.0, y: 27.5, desc: "拉古辛达尔山脚的商道驿站，龙骑士弗奇与铁壁剑士汉弗莱在此调查岩龙异变。", trade: "秘境线索：登顶拉古辛达尔山可见证白龙布莱特破壳并寻得银锤。" },
+      { id: "tinto", name: "亭托矿山公国", en: "Tinto Principality", faction: "neutral", x: 18.5, y: 73.5, desc: "西南群山间的矿业自治邦，古斯塔夫统治，近期笼罩在不死吸血鬼的阴云下。", trade: "跑商行情：金银矿与宝石原石原产地，盐与丝绸极抢手。" },
+      { id: "crom", name: "克罗姆村", en: "Crom Village", faction: "neutral", x: 22.5, y: 78.0, desc: "亭托领地内的矿工村庄，绝世剑圣格奥尔格与武道奇人出没于附近山道。", trade: "宿星线索：附近山道可偶遇六大将军格奥尔格与猎魔人卡恩。" },
+      { id: "wind_cave", name: "风之洞窟", en: "Cave of the Wind", faction: "neutral", x: 40.5, y: 62.5, desc: "南窗西侧狂风呼啸的石灰岩溶洞，曾封存星辰剑，深处徘徊着漆黑骑士佩斯梅加。", trade: "秘境线索：需推石挡风前进，后期可挑战并招募佩斯梅加。" },
+      { id: "gregminster", name: "格雷戈敏斯特（托兰）", en: "Gregminster", faction: "neutral", x: 48.0, y: 87.5, desc: "南方托兰共和国红砖首都，莱帕特总统驻地，一代传奇英雄与暴利跑商终点站。", trade: "跑商行情：出产珍珠与锦缎，高价收购杜南各类古董与矿石！" },
+      { id: "rockaxe", name: "拉鲁尼亚（海兰德王都）", en: "L'Renouille", faction: "highland", x: 83.0, y: 46.0, desc: "东方群山深处的森严帝国皇城，王宫地底封印着「兽之纹章」，终战之地。", trade: "战局核心：海兰德权力中枢，戒备森严。" }
+    ];
+
+    const HQ_FACILITIES = [
+      { id: "war_room", name: "议事大厅", icon: "fa-chess-king", unlockLv: 1, cmd: "【前往议事大厅】我想去议事大厅听取军师修与艾普尔对当前杜南战局的分析。" },
+      { id: "tablet", name: "宿星石板殿", icon: "fa-monument", unlockLv: 1, cmd: "【查看宿星石板】我来到石板殿，在幽蓝星辉下查看已铭刻的宿星真名，并与路克聊两句。" },
+      { id: "tavern", name: "蕾奥娜酒馆", icon: "fa-beer-mug-empty", unlockLv: 1, cmd: "【前往蕾奥娜酒馆】我走进热热闹闹的酒馆，向蕾奥娜调整6人出战小队，顺便听听同伴们喝酒闲聊。" },
+      { id: "blacksmith", name: "铁斋锻造屋", icon: "fa-hammer", unlockLv: 2, cmd: "【前往铁斋锻造屋】我带着波奇来到锻造屋，请铁斋大师帮我锤炼玄觉双拐与同伴们的武器！" },
+      { id: "rune_shop", name: "珍妮纹章屋", icon: "fa-wand-sparkles", unlockLv: 2, cmd: "【前往珍妮纹章屋】我推开散发幽香的纹章屋，请珍妮帮我和同伴封印或调整纹章石。" },
+      { id: "restaurant", name: "海耀料理屋", icon: "fa-utensils", unlockLv: 2, cmd: "【前往海耀料理屋】我闻着锅气走进料理屋，看看海耀今天准备了什么好菜，或者有没有黑龙料理团刺客来踢馆！" },
+      { id: "bathhouse", name: "铁的大浴场", icon: "fa-hot-tub-person", unlockLv: 3, cmd: "【大浴场共浴日常】我喊上乔伊、维克多、弗利克、汉弗莱或里德利等男性同伴一起去铁的大浴场泡露天温泉，卸下铠甲坦诚相见、泡澡聊天！" },
+      { id: "detective", name: "里奇蒙侦探社", icon: "fa-magnifying-glass", unlockLv: 3, cmd: "【委托里奇蒙侦探】我付给里奇蒙一笔波奇，请他打听几位尚未招募的宿星下落或同伴的小秘密。" }
+    ];
+
+    const UNITE_ATTACKS = [
+      { name: "好兄弟攻击", members: ["riliu", "jowy"], desc: "利奥 × 乔伊 双主角羁绊连击" },
+      { name: "家族攻击", members: ["riliu", "nanami"], desc: "利奥 × 七美 玄觉流合击" },
+      { name: "星辰苍雷斩", members: ["viktor", "flik"], desc: "维克多 × 弗利克 佣兵团双璧" },
+      { name: "赤青骑士连击", members: ["camus", "miklotov"], desc: "卡缪 × 米克洛托夫 烈焰疾风" },
+      { name: "美男子攻击", members: ["flik", "camus", "miklotov"], desc: "杜南三大美男子全体华丽剑技" },
+      { name: "苍狼连携", members: ["kinnison", "shiro"], desc: "基尼森 × 白丸 箭影狼袭" },
+      { name: "拳法师徒连击", members: ["wakaba", "long_chan_chan"], desc: "若叶 × 龙缠缠 狂风武打" }
+    ];
+
+    const FALLBACK_STARS = [{"index": 1, "group": "天罡", "star_cn": "天魁星", "id": "riliu", "name_cn": "利奥", "role": "前排/全能领袖", "region_id": "kyaro", "weapon_or_rune": "双拐 · 辉盾之纹章", "clue": "故事的起点，继承辉盾之纹章的少年领袖。"}, {"index": 2, "group": "天罡", "star_cn": "天罡星", "id": "ridley", "name_cn": "里德利", "role": "军团名将", "region_id": "two_river", "weapon_or_rune": "双河市狗头人军团长", "clue": "双河市狗头人区的老练将军，需在双河保卫战中赢得信任。"}, {"index": 3, "group": "天罡", "star_cn": "天机星", "id": "shu", "name_cn": "修", "role": "首席军师", "region_id": "radat", "weapon_or_rune": "军师 · 智略", "clue": "隐居在拉达特镇的传奇军师马修之徒，需以诚意与局势打动。"}, {"index": 4, "group": "天罡", "star_cn": "天闲星", "id": "luc", "name_cn": "路克", "role": "后排/风系大魔导", "region_id": "north_window", "weapon_or_rune": "风之纹章 · 魔法杖", "clue": "侍奉蕾克娜特的毒舌少年魔导师，随本据地建立自动加入。"}, {"index": 5, "group": "天罡", "star_cn": "天勇星", "id": "humphrey", "name_cn": "汉弗莱", "role": "前排/铁壁重剑", "region_id": "highway_village", "weapon_or_rune": "巨剑 · 沉默的守护者", "clue": "在高速村与弗奇同行，协助解决岩龙事件后加入。"}, {"index": 6, "group": "天罡", "star_cn": "天雄星", "id": "hauser", "name_cn": "豪瑟", "role": "军团主将", "region_id": "muse", "weapon_or_rune": "缪斯军指挥官", "clue": "缪斯陷落后率残部坚守，本据地声望提升后前来投奔。"}, {"index": 7, "group": "天罡", "star_cn": "天猛星", "id": "kiba", "name_cn": "木场", "role": "军团猛将", "region_id": "north_window", "weapon_or_rune": "原海兰德将军", "clue": "原海兰德名将，在败于我军并看清战局后宣誓效忠。"}, {"index": 8, "group": "天罡", "star_cn": "天威星", "id": "pesmerga", "name_cn": "佩斯梅加", "role": "前排/漆黑骑士", "region_id": "wind_cave", "weapon_or_rune": "漆黑大剑 · 宿命追猎", "clue": "出没于风之洞窟最深处的黑甲骑士，追寻尤贝尔的踪迹。"}, {"index": 9, "group": "天罡", "star_cn": "天英星", "id": "sierra", "name_cn": "塞拉", "role": "前排/月之吸血鬼", "region_id": "tinto", "weapon_or_rune": "蓝月之纹章 · 弯刀", "clue": "蓝月村的古老吸血鬼始祖，亭托矿山讨伐涅克洛德后加入。"}, {"index": 10, "group": "天罡", "star_cn": "天贵星", "id": "teresa", "name_cn": "特蕾莎", "role": "领袖/政要", "region_id": "greenhill", "weapon_or_rune": "绿山市代理市长", "clue": "绿山市年轻的代理市长，在解放绿山后正式加入同盟。"}, {"index": 11, "group": "天罡", "star_cn": "天富星", "id": "ninai", "name_cn": "妮娜", "role": "后排/应援魔法", "region_id": "greenhill", "weapon_or_rune": "火焰纹章 · 弗利克迷妹", "clue": "绿山学院学生，对弗利克一见钟情并热情参军。"}, {"index": 12, "group": "天罡", "star_cn": "天满星", "id": "shin", "name_cn": "真", "role": "前排/剑豪", "region_id": "greenhill", "weapon_or_rune": "太刀 · 蜘蛛斩", "clue": "特蕾莎的贴身护卫，沉默寡言的拔刀术高手。"}, {"index": 13, "group": "天罡", "star_cn": "天孤星", "id": "viktor", "name_cn": "维克多", "role": "前排/星辰剑豪", "region_id": "mercenary_fort", "weapon_or_rune": "星辰剑 · 巨力", "clue": "豪爽可靠的佣兵团长，手持会说话的星辰剑，最早的支柱。"}, {"index": 14, "group": "天罡", "star_cn": "天伤星", "id": "valeria", "name_cn": "瓦莱丽亚", "role": "前排/隼之剑士", "region_id": "gregminster", "weapon_or_rune": "隼之纹章 · 长剑", "clue": "赤月帝国解放军女杰，前往格雷戈敏斯特求援时二选一加入（本卡支持全收录）。"}, {"index": 15, "group": "天罡", "star_cn": "天立星", "id": "fitcher", "name_cn": "菲彻", "role": "外交官", "region_id": "two_river", "weapon_or_rune": "双河市外交使节", "clue": "奔走于都市同盟与双河市之间的热心外交官。"}, {"index": 16, "group": "天罡", "star_cn": "天捷星", "id": "clive", "name_cn": "克莱夫", "role": "后排/嚎叫公会枪手", "region_id": "muse", "weapon_or_rune": "火枪 · 狙击", "clue": "在缪斯市追寻宿敌艾尔莎的神秘枪手，南窗港乘船可触发招募。"}, {"index": 17, "group": "天罡", "star_cn": "天暗星", "id": "flik", "name_cn": "弗利克", "role": "前排/苍雷剑士", "region_id": "mercenary_fort", "weapon_or_rune": "雷之纹章 · 奥德萨之剑", "clue": "冷静俊朗的苍雷剑士，与维克多并肩作战的佣兵团副手。"}, {"index": 18, "group": "天罡", "star_cn": "天佑星", "id": "tsai", "name_cn": "蔡", "role": "前排/名枪匠", "region_id": "ryube", "weapon_or_rune": "长枪 · 火焰枪修缮", "clue": "隐居在琉贝森林深处的天才枪匠，精通火枪制造。"}, {"index": 19, "group": "天罡", "star_cn": "天空星", "id": "jess", "name_cn": "杰斯", "role": "前排/缪斯执政官", "region_id": "tinto", "weapon_or_rune": "长枪 · 政军双修", "clue": "曾误解主角的缪斯年轻官员，在亭托战后解开心结加入。"}, {"index": 20, "group": "天罡", "star_cn": "天速星", "id": "stallion", "name_cn": "斯塔利昂", "role": "后排/神速精灵", "region_id": "radat", "weapon_or_rune": "真神行法纹章 · 弓", "clue": "自称杜南跑得最快的精灵，需达成逃跑/疾行考验后加入。"}, {"index": 21, "group": "天罡", "star_cn": "天异星", "id": "georg", "name_cn": "格奥尔格", "role": "前排/六将军剑圣", "region_id": "tinto", "weapon_or_rune": "杀手之纹章 · 绝世剑术", "clue": "前法莱娜女王骑士与赤月六将军，在亭托山道偶遇后加入。"}, {"index": 22, "group": "天罡", "star_cn": "天杀星", "id": "hanna", "name_cn": "汉娜", "role": "前排/女战士", "region_id": "toto", "weapon_or_rune": "巨斧 · 托托村遗孤", "clue": "托托村劫难的幸存者，性格坚毅的女战士。"}, {"index": 23, "group": "天罡", "star_cn": "天微星", "id": "killey", "name_cn": "基利", "role": "前排/辛达尔遗迹猎人", "region_id": "south_window", "weapon_or_rune": "双短刃 · 寻宝者", "clue": "对辛达尔遗迹抱有执念的红衣男子，需多次在南窗与本据地诚邀。"}, {"index": 24, "group": "天罡", "star_cn": "天究星", "id": "anita", "name_cn": "安妮塔", "role": "前排/隼之剑士", "region_id": "muse", "weapon_or_rune": "隼之纹章 · 嗜酒女剑士", "clue": "瓦莱丽亚的宿敌兼挚友，常在缪斯或班纳村酒馆饮酒。"}, {"index": 25, "group": "天罡", "star_cn": "天退星", "id": "pahn_alt_feather", "name_cn": "费瑟", "role": "前排/狮鹫魔兽", "region_id": "forest_village", "weapon_or_rune": "天空巨爪 · 聆听之晶", "clue": "在森林村遭围攻的狮鹫，使用聆听之晶可收为伙伴。"}, {"index": 26, "group": "天罡", "star_cn": "天寿星", "id": "nanami", "name_cn": "七美", "role": "前排/双棍快攻", "region_id": "kyaro", "weapon_or_rune": "双节棍 · 玄觉流", "clue": "利奥最珍视的义姐，元气活泼又极度护短，始终守护在利奥与乔伊之间。"}, {"index": 27, "group": "天罡", "star_cn": "天剑星", "id": "riliu_guard_genshu", "name_cn": "源主", "role": "前排/浪人剑圣", "region_id": "coronet", "weapon_or_rune": "妖刀 · 居合斩", "clue": "在科罗内特镇码头观海的孤高剑客，需武器锻造至高阶方能折服。"}, {"index": 28, "group": "天罡", "star_cn": "天平星", "id": "camus", "name_cn": "卡缪", "role": "前排/赤骑士", "region_id": "matilda", "weapon_or_rune": "怒之纹章 · 炎剑", "clue": "马蒂尔达赤骑士团长，与青骑士米克洛托夫为生死之交。"}, {"index": 29, "group": "天罡", "star_cn": "天罪星", "id": "miklotov", "name_cn": "米克洛托夫", "role": "前排/青骑士", "region_id": "matilda", "weapon_or_rune": "骑士纹章 · 骑士剑", "clue": "马蒂尔达青骑士团长，因痛恨骑士团长戈尔多的卑劣而愤然倒戈。"}, {"index": 30, "group": "天罡", "star_cn": "天损星", "id": "jude", "name_cn": "裘德", "role": "城建/石雕师", "region_id": "greenhill", "weapon_or_rune": "守护神雕像雕刻", "clue": "绿山学院的艺术生，帮他找来黏土后会在本据地雕刻守护神像。"}, {"index": 31, "group": "天罡", "star_cn": "天败星", "id": "leona", "name_cn": "蕾奥娜", "role": "城建/酒馆老板娘", "region_id": "mercenary_fort", "weapon_or_rune": "本据地酒馆 · 编队管理", "clue": "佣兵团砦酒馆老板娘，进驻本据地后负责管理小队编成。"}, {"index": 32, "group": "天罡", "star_cn": "天牢星", "id": "kasumi", "name_cn": "霞", "role": "前排/罗卡克忍者", "region_id": "gregminster", "weapon_or_rune": "忍刀 · 霞之纹章", "clue": "罗卡克忍者村女忍，倾慕1代主角，在格雷戈敏斯特可邀入队。"}, {"index": 33, "group": "天罡", "star_cn": "天慧星", "id": "lo_wen", "name_cn": "洛文", "role": "前排/山贼大姐头", "region_id": "rockaxe", "weapon_or_rune": "链锤 · 豪爽女杰", "clue": "在拉鲁尼亚一带活动、劫富济贫的女侠。"}, {"index": 34, "group": "天罡", "star_cn": "天暴星", "id": "tenkou", "name_cn": "天口", "role": "城建/窗户工匠", "region_id": "crom", "weapon_or_rune": "窗户与界面定制", "clue": "克罗姆村的窗户职人，收集窗户套装可为本据地与界面换肤。"}, {"index": 35, "group": "天罡", "star_cn": "天哭星", "id": "tengaar", "name_cn": "坦加尔", "role": "后排/魔法少女", "region_id": "kuskus", "weapon_or_rune": "圣魔法 · 希克斯的恋人", "clue": "战士村长老之女，与希克斯一同游历，在库斯库斯与狗头人村触发试炼后加入。"}, {"index": 36, "group": "天罡", "star_cn": "天巧星", "id": "hix", "name_cn": "希克斯", "role": "前排/见习骑士", "region_id": "kuskus", "weapon_or_rune": "骑士剑 · 试炼之旅", "clue": "为成为真正战士而旅行的青年，完成狗头人村独角兽试炼后与坦加尔同入。"}, {"index": 37, "group": "地煞", "star_cn": "地魁星", "id": "apple", "name_cn": "艾普尔", "role": "副军师/情报", "region_id": "mercenary_fort", "weapon_or_rune": "马修弟子 · 战局参谋", "clue": "维克多佣兵团的年轻军师，请出师兄修的关键人物。"}, {"index": 38, "group": "地煞", "star_cn": "地煞星", "id": "wakaba", "name_cn": "若叶", "role": "前排/拳法少女", "region_id": "forest_village", "weapon_or_rune": "白虎之纹章 · 格斗", "clue": "在森林村寻访强者的元气拳法家，主角等级达标即可切磋招募。"}, {"index": 39, "group": "地煞", "star_cn": "地勇星", "id": "long_chan_chan", "name_cn": "龙缠缠", "role": "前排/拳法宗师", "region_id": "crom", "weapon_or_rune": "旋风拳 · 若叶师父", "clue": "若叶的师父，带若叶前往克罗姆村酒馆即可邀其入队。"}, {"index": 40, "group": "地煞", "star_cn": "地杰星", "id": "gengen", "name_cn": "根根", "role": "前排/狗头人队长", "region_id": "mercenary_fort", "weapon_or_rune": "盾与短剑 · 忠诚战士", "clue": "佣兵团的狗头人小队长，性格憨直热血，极早加入。"}, {"index": 41, "group": "地煞", "star_cn": "地雄星", "id": "gabocha", "name_cn": "加博查", "role": "后排/狗头人弹弓手", "region_id": "two_river", "weapon_or_rune": "弹弓 · 根根的崇拜者", "clue": "双河市狗头人区的少年战士，带根根前往即可招募。"}, {"index": 42, "group": "地煞", "star_cn": "地威星", "id": "kinnison", "name_cn": "基尼森", "role": "后排/森林猎人", "region_id": "ryube", "weapon_or_rune": "猎弓 · 爱犬白丸", "clue": "琉贝森林的温柔猎人，救下坠巢雏鸟后携白丸加入。"}, {"index": 43, "group": "地煞", "star_cn": "地英星", "id": "shiro", "name_cn": "白丸", "role": "前排/白狼战犬", "region_id": "ryube", "weapon_or_rune": "利爪 · 极速暴击", "clue": "基尼森的白色狼犬，战斗力惊人的毛茸茸忠犬。"}, {"index": 44, "group": "地煞", "star_cn": "地奇星", "id": "zamza", "name_cn": "扎姆扎", "role": "前排/炎龙武者", "region_id": "toto", "weapon_or_rune": "火龙之纹章 · 自恋武人", "clue": "托托村旅馆的自恋武者，带七美前去搭话会被其折服加入。"}, {"index": 45, "group": "地煞", "star_cn": "地猛星", "id": "ruth_barbara", "name_cn": "芭芭拉", "role": "城建/仓库总管", "region_id": "mercenary_fort", "weapon_or_rune": "本据地仓库 · 物资管理", "clue": "佣兵团砦仓库管理员，负责军团物资与装备保管。"}, {"index": 46, "group": "地煞", "star_cn": "地文星", "id": "futch", "name_cn": "弗奇", "role": "前排/龙骑士", "region_id": "highway_village", "weapon_or_rune": "长枪 · 白龙布莱特", "clue": "骑乘年幼白龙布莱特的年轻龙骑士，与汉弗莱一同加入。"}, {"index": 47, "group": "地煞", "star_cn": "地正星", "id": "hans", "name_cn": "汉斯", "role": "城建/防具屋老板", "region_id": "two_river", "weapon_or_rune": "本据地防具店", "clue": "双河市怀才不遇的防具商，提供免租店面后入驻本据地。"}, {"index": 48, "group": "地煞", "star_cn": "地阔星", "id": "tai_ho", "name_cn": "太昊", "role": "前排/水军赌徒", "region_id": "kuskus", "weapon_or_rune": "三叉戟 · 掷骰高手", "clue": "库斯库斯港的豪爽船老大，在掷骰子对决中赢他即可招募。"}, {"index": 49, "group": "地煞", "star_cn": "地阖星", "id": "yam_koo", "name_cn": "彦古", "role": "水军/船夫", "region_id": "kuskus", "weapon_or_rune": "渔叉 · 太昊义弟", "clue": "太昊的义弟，随太昊一同加入并负责本据地码头船运。"}, {"index": 50, "group": "地煞", "star_cn": "地强星", "id": "bolgan", "name_cn": "博尔干", "role": "前排/喷火壮汉", "region_id": "ryube", "weapon_or_rune": "喷火特技 · 旅艺人", "clue": "旅艺人三人组中的力士，随艾莉与莉娜一同加入。"}, {"index": 51, "group": "地煞", "star_cn": "地暗星", "id": "eilie", "name_cn": "艾莉", "role": "后排/飞刀少女", "region_id": "ryube", "weapon_or_rune": "飞刀 · 暗恋利奥", "clue": "温柔可爱的旅艺人少女，在琉贝与科罗内特一路相伴。"}, {"index": 52, "group": "地煞", "star_cn": "地轴星", "id": "rina", "name_cn": "莉娜", "role": "后排/占卜大姐", "region_id": "ryube", "weapon_or_rune": "塔罗牌 · 强力法师", "clue": "艾莉的姐姐，成熟妩媚且魔力高强的占卜师。"}, {"index": 53, "group": "地煞", "star_cn": "地会星", "id": "chaco", "name_cn": "查科", "role": "前排/翼人少年", "region_id": "two_river", "weapon_or_rune": "标枪 · 翼人区顽童", "clue": "双河市翼人区的调皮少年，历经事件后成为可靠战友。"}, {"index": 54, "group": "地煞", "star_cn": "地佐星", "id": "sid", "name_cn": "希德", "role": "前排/暗影翼人", "region_id": "two_river", "weapon_or_rune": "双刃 · 查科好友", "clue": "躲在双河地下水道深处的哥特翼人，带查科前去可招募。"}, {"index": 55, "group": "地煞", "star_cn": "地佑星", "id": "yoshino", "name_cn": "吉野", "role": "前排/薙刀主妇", "region_id": "radat", "weapon_or_rune": "薙刀 · 弗里德之妻", "clue": "弗里德的温柔妻子，在拉达特镇晾衣，带弗里德前去即可团聚入队。"}, {"index": 56, "group": "地煞", "star_cn": "地灵星", "id": "gijimu", "name_cn": "吉吉姆", "role": "前排/山贼首领", "region_id": "tinto", "weapon_or_rune": "长枪 · 兰帕斯山贼", "clue": "亭托矿山义贼团首领，在抗击涅克洛德后率众加入。"}, {"index": 57, "group": "地煞", "star_cn": "地兽星", "id": "koyu", "name_cn": "小优", "role": "前排/山贼少年", "region_id": "tinto", "weapon_or_rune": "双刀 · 吉吉姆之弟", "clue": "义贼团的年轻副手，活泼重义气。"}, {"index": 58, "group": "地煞", "star_cn": "地微星", "id": "sigfried", "name_cn": "齐格弗里德", "role": "前排/纯白独角兽", "region_id": "forest_village", "weapon_or_rune": "圣角 · 纯洁契约", "clue": "森林村深处的传说独角兽，需携带聆听之晶与纯洁少女同行。"}, {"index": 59, "group": "地煞", "star_cn": "地慧星", "id": "klaus", "name_cn": "克劳斯", "role": "副军师/木场之子", "region_id": "north_window", "weapon_or_rune": "战术指挥", "clue": "木场将军的儿子，冷静聪慧的年轻军师，随父亲一同归顺。"}, {"index": 60, "group": "地煞", "star_cn": "地暴星", "id": "freed_y", "name_cn": "弗里德·Y", "role": "前排/南窗副官", "region_id": "south_window", "weapon_or_rune": "长剑 · 忠义之士", "clue": "南窗市市长副官，诚恳正直的实干派武官。"}, {"index": 61, "group": "地煞", "star_cn": "地默星", "id": "sheena", "name_cn": "席纳", "role": "前排/轻浮剑士", "region_id": "gregminster", "weapon_or_rune": "双剑 · 莱帕特之子", "clue": "赤月帝国总统之子，虽爱搭讪但剑魔双绝。"}, {"index": 62, "group": "地煞", "star_cn": "地猖星", "id": "hao_shi", "name_cn": "豪士", "role": "前排/醉拳武人", "region_id": "kuskus", "weapon_or_rune": "醉拳", "clue": "游历杜南各地寻找美酒的侠客。"}, {"index": 63, "group": "地煞", "star_cn": "地狂星", "id": "badeaux", "name_cn": "巴多", "role": "前排/驯兽师", "region_id": "matilda", "weapon_or_rune": "聆听之晶 · 森林守护者", "clue": "马蒂尔达林道中的驯兽师，带白丸前去可获赠聆听之晶并招募。"}, {"index": 64, "group": "地煞", "star_cn": "地飞星", "id": "mazus", "name_cn": "马祖斯", "role": "后排/绝世大魔导", "region_id": "tinto", "weapon_or_rune": "雷/暗双系顶峰魔法", "clue": "隐居在亭托矿山深处的绝世魔导师，城塞满级后方愿出山。"}, {"index": 65, "group": "地煞", "star_cn": "地走星", "id": "millie", "name_cn": "米莉", "role": "后排/少女驯兽师", "region_id": "ryube", "weapon_or_rune": "回旋镖 · 宠物波拿巴", "clue": "在琉贝村寻找走失地鼠波拿巴的元气少女。"}, {"index": 66, "group": "地煞", "star_cn": "地巧星", "id": "marlowe", "name_cn": "马洛", "role": "城建/文书书记", "region_id": "tinto", "weapon_or_rune": "亭托矿区少年", "clue": "立志追随军师修学习兵法的亭托少年。"}, {"index": 67, "group": "地煞", "star_cn": "地明星", "id": "rikimaru", "name_cn": "力丸", "role": "前排/浪人刀客", "region_id": "ryube", "weapon_or_rune": "大太刀 · 吃货剑客", "clue": "倒在琉贝村路边的豪爽浪人，请他吃顿饭便誓死相随。"}, {"index": 68, "group": "地煞", "star_cn": "地进星", "id": "tuta", "name_cn": "图塔", "role": "后排/见习医师", "region_id": "muse", "weapon_or_rune": "药草投掷 · 治疗", "clue": "神医欢的年幼弟子，在缪斯城立志用医术拯救伤兵。"}, {"index": 69, "group": "地煞", "star_cn": "地退星", "id": "huan", "name_cn": "欢", "role": "城建/医务室神医", "region_id": "muse", "weapon_or_rune": "本据地医务室", "clue": "缪斯城仁心仁术的名医，战乱后在城塞主持伤兵救治。"}, {"index": 70, "group": "地煞", "star_cn": "地满星", "id": "amanda_kahn", "name_cn": "卡恩", "role": "前排/吸血鬼猎人", "region_id": "tinto", "weapon_or_rune": "破魔之纹章 · 猎魔人", "clue": "世代追猎吸血鬼涅克洛德的猎魔人，在南窗与亭托助阵。"}, {"index": 71, "group": "地煞", "star_cn": "地遂星", "id": "shilo", "name_cn": "希洛", "role": "城建/地下赌场", "region_id": "lakewest", "weapon_or_rune": "掷骰子 · 湖西赌徒", "clue": "湖西镇旅馆的职业赌徒，在赌局中赢他即可入驻城塞酒馆。"}, {"index": 72, "group": "地煞", "star_cn": "地周星", "id": "alex", "name_cn": "亚历克斯", "role": "城建/道具屋老板", "region_id": "white_deer", "weapon_or_rune": "白鹿亭店主 · 寻宝者", "clue": "白鹿亭老板，历经辛达尔遗迹风波后与妻子希尔达入驻本据地。"}, {"index": 73, "group": "地煞", "star_cn": "地隐星", "id": "hilda", "name_cn": "希尔达", "role": "城建/旅馆老板娘", "region_id": "white_deer", "weapon_or_rune": "本据地旅馆", "clue": "亚历克斯的贤惠妻子，在本据地经营温暖的城塞旅馆。"}, {"index": 74, "group": "地煞", "star_cn": "地异星", "id": "bob", "name_cn": "鲍勃", "role": "前排/狼人战士", "region_id": "two_river", "weapon_or_rune": "狼人变身 · 巨斧", "clue": "双河市狗头人区的神秘狼人，当军团人数壮大后加入。"}, {"index": 75, "group": "地煞", "star_cn": "地理星", "id": "mukumuku", "name_cn": "姆库姆库", "role": "前排/披风飞鼠", "region_id": "kyaro", "weapon_or_rune": "斗篷飞鼠 · 卖萌战神", "clue": "凯洛村大树下遇到的神秘红色披风飞鼠，五飞鼠战队的队长！"}, {"index": 76, "group": "地煞", "star_cn": "地俊星", "id": "jeane", "name_cn": "珍妮", "role": "城建/纹章屋老板娘", "region_id": "two_river", "weapon_or_rune": "本据地纹章店 · 神秘美人", "clue": "全系列最神秘的纹章师，在双河市纹章屋邀其入驻本据地。"}, {"index": 77, "group": "地煞", "star_cn": "地乐星", "id": "annallee", "name_cn": "安娜莉", "role": "城建/吟游歌姬", "region_id": "south_window", "weapon_or_rune": "本据地音乐厅 · 歌声", "clue": "流落南窗市旅馆的歌姬，在城塞中用歌声鼓舞士气。"}, {"index": 78, "group": "地煞", "star_cn": "地捷星", "id": "pico", "name_cn": "皮科", "role": "城建/乐师", "region_id": "greenhill", "weapon_or_rune": "弦乐手 · 安娜莉恋人", "clue": "绿山市旅馆的乐师，听闻安娜莉在本据地后欣然前往重逢。"}, {"index": 79, "group": "地煞", "star_cn": "地速星", "id": "alberto", "name_cn": "阿尔贝托", "role": "城建/指挥乐师", "region_id": "tinto", "weapon_or_rune": "护甲乐师 · 乐团核心", "clue": "在亭托防具屋寻找乐团伙伴的乐师，集齐三人可开城塞音乐会。"}, {"index": 80, "group": "地煞", "star_cn": "地镇星", "id": "taki", "name_cn": "塔基", "role": "城建/城塞奶奶", "region_id": "lakewest", "weapon_or_rune": "湖西镇老奶奶 · 传闻通", "clue": "湖西镇慈祥的老奶奶，能给城塞带来各地风闻与温暖氛围。"}, {"index": 81, "group": "地煞", "star_cn": "地稽星", "id": "tetsu", "name_cn": "铁", "role": "城建/大浴场老板", "region_id": "lakewest", "weapon_or_rune": "本据地温泉大浴场", "clue": "湖西镇的泡澡狂人，泡出「热腾腾状态」去见他即可在城塞建大浴场！"}, {"index": 82, "group": "地煞", "star_cn": "地魔星", "id": "hai_yo", "name_cn": "海耀", "role": "城建/首席厨师", "region_id": "north_window", "weapon_or_rune": "本据地料理屋 · 料理对决", "clue": "黑龙料理团叛逃的天才厨师，入驻城塞后解锁经典「料理铁人对决」玩法！"}, {"index": 83, "group": "地煞", "star_cn": "地妖星", "id": "richmond", "name_cn": "里奇蒙", "role": "城建/私家侦探", "region_id": "radat", "weapon_or_rune": "本据地侦探社 · 宿星调查", "clue": "拉达特镇的硬币侦探，能调查全 108 宿星的隐藏秘密与招募线索！"}, {"index": 84, "group": "地煞", "star_cn": "地幽星", "id": "templeton", "name_cn": "坦普尔顿", "role": "城建/制图师", "region_id": "toto", "weapon_or_rune": "杜南完整地图绘制", "clue": "热爱旅行的制图少年，在托托村废墟重逢后为城塞补全高清大地图。"}, {"index": 85, "group": "地煞", "star_cn": "地伏星", "id": "gordon", "name_cn": "戈登", "role": "城建/交易所会长", "region_id": "gregminster", "weapon_or_rune": "本据地交易行 · 跑商", "clue": "格雷戈敏斯特的精明商人，靠跑商赚取利润证明商业眼光后加入。"}, {"index": 86, "group": "地煞", "star_cn": "地僻星", "id": "tony", "name_cn": "托尼", "role": "城建/农田园丁", "region_id": "forest_village", "weapon_or_rune": "本据地菜园 · 食材供应", "clue": "森林村的朴实农夫，入驻城塞后为海耀料理屋种植各种珍稀蔬菜。"}, {"index": 87, "group": "地煞", "star_cn": "地空星", "id": "adlai", "name_cn": "阿德莱", "role": "城建/电梯发明家", "region_id": "south_window", "weapon_or_rune": "城塞电梯与奇思妙想", "clue": "南窗市古怪的发明家，完成他索要的怪奇道具清单后加入。"}, {"index": 88, "group": "地煞", "star_cn": "地孤星", "id": "viki", "name_cn": "薇琪", "role": "城建/瞬间移动少女", "region_id": "matilda", "weapon_or_rune": "瞬移之纹章 · 喷嚏传送", "clue": "天然呆的传送少女，打个喷嚏就能带小队瞬间往返杜南各大城镇！"}, {"index": 89, "group": "地煞", "star_cn": "地全星", "id": "emilia", "name_cn": "艾米莉亚", "role": "城建/图书管理员", "region_id": "greenhill", "weapon_or_rune": "本据地藏书馆 · 古籍", "clue": "绿山学院的知性管理员，在本据地建立藏书馆整理历史古籍。"}, {"index": 90, "group": "地煞", "star_cn": "地短星", "id": "yuzu", "name_cn": "柚子", "role": "城建/牧场少女", "region_id": "kobold_village", "weapon_or_rune": "本据地牧场 · 养殖", "clue": "狗头人村的牧羊少女，帮她找回走失绵羊后为城塞建立牧场。"}, {"index": 91, "group": "地煞", "star_cn": "地角星", "id": "raura", "name_cn": "劳拉", "role": "城建/卷轴师", "region_id": "tinto", "weapon_or_rune": "本据地卷轴工坊", "clue": "寻找挚友珍妮的卷轴师，得知珍妮在城塞后立即前来会合。"}, {"index": 92, "group": "地煞", "star_cn": "地囚星", "id": "tessia_tessai", "name_cn": "铁斋", "role": "城建/传奇铁匠", "region_id": "kuskus", "weapon_or_rune": "本据地锻造屋 · 武器Lv16", "clue": "库斯库斯镇的传奇铁匠，带维克多与星辰剑前去拜访即可请出山！"}, {"index": 93, "group": "地煞", "star_cn": "地藏星", "id": "leblanc_leb", "name_cn": "勒布朗", "role": "城建/鉴定师", "region_id": "radat", "weapon_or_rune": "本据地古董鉴定屋", "clue": "拉达特镇的鉴定大师，向他展示青瓷壶后欣然入驻本据地。"}, {"index": 94, "group": "地煞", "star_cn": "地平星", "id": "tomo", "name_cn": "智", "role": "前排/枪术少女", "region_id": "ryube", "weapon_or_rune": "长枪 · 蔡的女儿", "clue": "枪匠蔡的女儿，带蔡回家探望后执意随父一同参战。"}, {"index": 95, "group": "地煞", "star_cn": "地损星", "id": "mace_hans_alt_oulan", "name_cn": "欧兰", "role": "前排/女保镖", "region_id": "kuskus", "weapon_or_rune": "怒龙拳 · 热血护卫", "clue": "库斯库斯镇正义感爆棚的女保镖，组成纯女性小队触发地痞事件后加入。"}, {"index": 96, "group": "地煞", "star_cn": "地奴星", "id": "karen", "name_cn": "卡莲", "role": "前排/舞娘", "region_id": "kuskus", "weapon_or_rune": "舞蹈攻击 · 节拍考验", "clue": "库斯库斯镇酒馆的舞娘，通过她的舞蹈节拍挑战后加入。"}, {"index": 97, "group": "地煞", "star_cn": "地察星", "id": "meg", "name_cn": "梅格", "role": "后排/机关少女", "region_id": "muse", "weapon_or_rune": "机关玩偶 · 巧匠孙女", "clue": "携带机械人偶「机关丸」的活泼少女，在缪斯绿山关隘偶遇加入。"}, {"index": 98, "group": "地煞", "star_cn": "地恶星", "id": "gadget", "name_cn": "机关丸", "role": "前排/机械人偶", "region_id": "muse", "weapon_or_rune": "钢铁重拳 · 梅格搭档", "clue": "梅格的忠诚机械伙伴，随梅格一同加入。"}, {"index": 99, "group": "地煞", "star_cn": "地丑星", "id": "mondo", "name_cn": "蒙多", "role": "前排/罗卡克忍者", "region_id": "gregminster", "weapon_or_rune": "忍刀 · 霞之同门", "clue": "罗卡克忍者村的资深忍者，带霞回乡即可邀请加入。"}, {"index": 100, "group": "地煞", "star_cn": "地数星", "id": "sasuke", "name_cn": "佐助", "role": "后排/少年忍者", "region_id": "gregminster", "weapon_or_rune": "手里剑 · 霞之师弟", "clue": "罗卡克忍者村的少年忍者，与蒙多一同奉命辅佐我军。"}, {"index": 101, "group": "地煞", "star_cn": "地阴星", "id": "simone", "name_cn": "西蒙", "role": "后排/玫瑰贵族", "region_id": "radat", "weapon_or_rune": "玫瑰胸针 · 贵族剑", "clue": "拉达特镇的落魄浪漫贵族，寻回玫瑰胸针后优雅入队。"}, {"index": 102, "group": "地煞", "star_cn": "地刑星", "id": "vincent", "name_cn": "文森特", "role": "前排/玫瑰剑客", "region_id": "radat", "weapon_or_rune": "细剑 · 西蒙挚友", "clue": "西蒙的贵族挚友，带西蒙前往拉达特镇水闸即可一同加入。"}, {"index": 103, "group": "地煞", "star_cn": "地壮星", "id": "amanda_lorelai", "name_cn": "罗蕾莱", "role": "前排/遗迹猎手", "region_id": "gregminster", "weapon_or_rune": "长戟 · 追寻辛达尔", "clue": "追查辛达尔文明的蓝发女猎人，与基利亦敌亦友。"}, {"index": 104, "group": "地煞", "star_cn": "地劣星", "id": "teng_alt_gantetsu", "name_cn": "岩铁", "role": "前排/巨力僧兵", "region_id": "south_window", "weapon_or_rune": "降魔杖 · 推力比试", "clue": "站在南窗市街头纹丝不动的巨汉僧侣，队伍总力量达标推得动他即加入。"}, {"index": 105, "group": "地煞", "star_cn": "地健星", "id": "wakaba_alt_hoy", "name_cn": "霍伊", "role": "前排/冒牌英雄", "region_id": "radat", "weapon_or_rune": "双拐模仿者 · 滑头", "clue": "在拉达特酒馆冒充主角吃霸王餐的滑头青年，被戳穿后洗心革面。"}, {"index": 106, "group": "地煞", "star_cn": "地耗星", "id": "connell", "name_cn": "康奈尔", "role": "城建/音效工匠", "region_id": "forest_village", "weapon_or_rune": "音晶收藏 · 城塞音效", "clue": "森林村的音效匠人，收集音晶可为本据地增添天籁音效。"}, {"index": 107, "group": "地煞", "star_cn": "地贼星", "id": "abizboah", "name_cn": "阿比兹博亚", "role": "前排/海怪巨兽", "region_id": "tinto", "weapon_or_rune": "触手巨浪 · 聆听之晶", "clue": "潜伏在亭托矿山地下湖的远古海怪，可用聆听之晶缔结契约。"}, {"index": 108, "group": "地煞", "star_cn": "地狗星", "id": "jowy", "name_cn": "乔伊·阿特雷德斯", "role": "宿命双主角/黑刃", "region_id": "kyaro", "weapon_or_rune": "长棍 · 黑刃之纹章", "clue": "利奥一生的挚友与宿命对手。曾并肩立下断崖之誓，却因背负黑刃之纹章与和平执念走向海兰德皇位；集齐108星方能改写悲剧，重逢于天山峠。"}];
+
+    /* ============================================================
+       2. 默认演示状态（独立打开时完整可玩；在酒馆内会被实时 MVU 覆盖）
+       ============================================================ */
+    let STATE = {
+      世界时间: { 太阳历年: 460, 月份: 4, 日期: 12, 时段: "夜", 天气: "星夜微风" },
+      世界格局: {
+        当前章节ID: "ch01_cliff_oath",
+        当前章节名: "第一章 · 断崖誓言与暗夜突袭",
+        章节状态: "进行中",
+        当前时代局势: "边境暗流涌动，海兰德与都市同盟停战协议摇摇欲坠",
+        六大势力关系: {
+          海兰德王国: -20,
+          乔斯顿都市同盟: 35,
+          双河三族联邦: 10,
+          马蒂尔达骑士领: 5,
+          亭托矿山公国: 10,
+          托兰共和国: 15
+        },
+        动态传闻板: [
+          "[凯洛] 断崖边留着刻下的「X」字誓言，镇尾大树下似乎有奇怪动静",
+          "[琉贝] 东方森林里常有猎人与旅艺人出没，听说能遇到饿晕的浪人与白狼犬",
+          "[拉达特] 运河镇酒馆里聚集了不少盐商与弹着铜币的情报贩子"
+        ],
+        历史蝴蝶效应: []
+      },
+      利奥: { 等级: 5, HP: 120, 最大HP: 120, 武器名: "玄觉双拐", 武器等级: 1, 持有纹章: ["未觉醒"], 波奇: 2000, 所在地ID: "kyaro", 所在地详细: "东境山坡 · 篝火营地" },
+      小队编成: { 前排: ["riliu", "jowy", null], 后排: [null, null, null] },
+      同伴关系: {
+        jowy: { 称呼: "乔伊", 立场: "同伴", 好感: 90, 所在位置: "kyaro", 当前心境: "只要还能和利奥并肩看着同一片星空，前路再险也不怕" },
+        nanami: { 称呼: "七美", 立场: "同伴", 好感: 90, 所在位置: "kyaro", 当前心境: "嘴上催着早点回家，心里比谁都护着利奥" },
+        viktor: { 称呼: "维克多", 立场: "未相遇", 好感: 20, 所在位置: "mercenary_fort", 当前心境: "擦拭星辰剑，留意海兰德边境异动" },
+        flik: { 称呼: "弗利克", 立场: "未相遇", 好感: 15, 所在位置: "mercenary_fort", 当前心境: "巡视营寨，忧心战火将起" },
+        shu: { 称呼: "修", 立场: "未相遇", 好感: 0, 所在位置: "radat", 当前心境: "隐居拉达特经商，冷眼旁观时局" },
+        apple: { 称呼: "艾普尔", 立场: "未相遇", 好感: 15, 所在位置: "mercenary_fort", 当前心境: "在地图前推演边境防线" },
+        luca: { 称呼: "卢卡·布莱特", 立场: "宿敌", 好感: -100, 所在位置: "rockaxe", 当前心境: "渴望以战火与鲜血点燃杜南" }
+      },
+      本据地: { 已解锁: false, 城塞名: "北窗古城", 城塞等级: 0, 总兵力: 0, 士气: 75, 已建设施: [] },
+      宿星石板: { 已招募数量: 2, 已招募ID: ["riliu", "jowy"], 已获传闻ID: ["nanami", "viktor", "flik", "mukumuku"] },
+      战斗引擎: {
+        当前模式: "自由探索",
+        单挑状态: { 对手名: "狂皇子卢卡", 对手HP: 180, 我方HP: 140, 回合数: 1, 对手暗示台词: "“哈哈哈！猪猡也敢挡在本皇子面前？给我变成焦炭吧！！”" },
+        军团战状态: { 战役名: "北窗古城保卫战", 我方战力: 120, 敌方战力: 150, 战况阶段: "前哨接战" }
+      }
+    };
+
+    let ALL_STARS = FALLBACK_STARS;
+    let selectedRegionId = "kyaro";
+    let starFilter = "all";
+
+    /* ============================================================
+       3. 零丢失 <update> 解析器 + 历史楼层重演 + 酒馆助手双向桥接
+       ============================================================ */
+    function isInTavern() {
+      try {
+        return !!(window.parent && window.parent !== window && (window.parent.$ || window.parent.getVariables || window.parent.SillyTavern));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function deepMerge(target, patch) {
+      if (!patch || typeof patch !== "object" || Array.isArray(patch)) return target;
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === undefined) continue;
+        if (v !== null && typeof v === "object" && !Array.isArray(v) && target[k] && typeof target[k] === "object" && !Array.isArray(target[k])) {
+          deepMerge(target[k], v);
+        } else {
+          target[k] = v;
+        }
+      }
+      return target;
+    }
+
+    function clampNum(v, min, max, fallback) {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+    }
+
+    function sanitizeState(s) {
+      if (s.同伴关系) {
+        for (const c of Object.values(s.同伴关系)) {
+          if (c && typeof c === "object") {
+            c.好感 = clampNum(c.好感, -100, 100, 0);
+          }
+        }
+      }
+      if (s.利奥) {
+        s.利奥.波奇 = clampNum(s.利奥.波奇, 0, 9999999, 2000);
+        s.利奥.等级 = clampNum(s.利奥.等级, 1, 99, 5);
+        s.利奥.武器等级 = clampNum(s.利奥.武器等级, 1, 16, 1);
+      }
+      if (s.宿星石板 && Array.isArray(s.宿星石板.已招募ID)) {
+        s.宿星石板.已招募ID = [...new Set(s.宿星石板.已招募ID)];
+        s.宿星石板.已招募数量 = Math.max(s.宿星石板.已招募ID.length, clampNum(s.宿星石板.已招募数量, 1, 108, s.宿星石板.已招募ID.length));
+      }
+      if (s.世界格局 && s.世界格局.六大势力关系) {
+        for (const k of Object.keys(s.世界格局.六大势力关系)) {
+          s.世界格局.六大势力关系[k] = clampNum(s.世界格局.六大势力关系[k], -100, 100, 0);
+        }
+      }
+      return s;
+    }
+
+    /** 宽容解析单个 <update>...</update> 区块（同时兼容标准 JSON 与无引号键名/多行键值对） */
+    function parseUpdateBlock(rawBlock) {
+      const text = String(rawBlock || "").trim();
+      if (!text) return null;
+      // 1. 优先尝试标准 JSON
+      try {
+        const obj = JSON.parse(text);
+        if (obj && typeof obj === "object") return obj;
+      } catch (_) {}
+
+      // 2. 尝试将「键: { ... }」多行块或无引号键名规整为 JSON
+      const normalizeToJson = (str) => {
+        let s = str.trim();
+        if (!s.startsWith("{")) {
+          // 多行顶层 key: value 自动用逗号连接并包一层 {}
+          const lines = s.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          s = "{\n" + lines.join(",\n") + "\n}";
+        }
+        // 给未加双引号的对象键补双引号（避免破坏 URL 或字符串内部冒号）
+        s = s.replace(/([{,]\s*)([A-Za-z0-9_\u4e00-\u9fa5·]+)\s*:/g, '$1"$2":');
+        // 单引号字符串转双引号
+        s = s.replace(/'([^'\\]*(\\.[^'\\]*)*)'/g, '"$1"');
+        // 清理尾随逗号
+        s = s.replace(/,\s*([}\]])/g, "$1");
+        return s;
+      };
+
+      try {
+        const obj = JSON.parse(normalizeToJson(text));
+        if (obj && typeof obj === "object") return obj;
+      } catch (_) {}
+
+      return null;
+    }
+
+    /** 从整段聊天消息序列 0..uptoId 重演全部 <update>，彻底杜绝丢变量与重摇串味 */
+    function replayChatUpdates(baseState, messages) {
+      const merged = deepClone(baseState);
+      for (const msgText of messages) {
+        if (!msgText) continue;
+        const regex = /<update>([\s\S]*?)<\/update>/gi;
+        let m;
+        while ((m = regex.exec(msgText)) !== null) {
+          const patch = parseUpdateBlock(m[1]);
+          if (patch) deepMerge(merged, patch);
+        }
+      }
+      return sanitizeState(merged);
+    }
+
+    function hydrateFromTavern() {
+      if (!isInTavern()) {
+        document.body.classList.add("standalone-preview");
+        return;
+      }
+      try {
+        // 1. 先尝试读取已存的 chat 变量作为基座
+        const getter = window.getVariables || window.parent.getVariables;
+        if (typeof getter === "function") {
+          const vars = getter({ type: "chat" }) || {};
+          const stat = vars.stat_data || vars;
+          if (stat && stat.利奥) {
+            deepMerge(STATE, stat);
+          }
+        }
+
+        // 2. 强制从酒馆消息历史重演 0..currentMessageId 的所有 <update> 块，保证 100% 不丢变量！
+        let rawMessages = [];
+        const curIdFn = window.getCurrentMessageId || window.parent.getCurrentMessageId;
+        const curId = typeof curIdFn === "function" ? Number(curIdFn()) : -1;
+
+        if (typeof window.getChatMessages === "function") {
+          const range = curId >= 0 ? `0-${curId}` : "0-{{lastMessageId}}";
+          const msgs = window.getChatMessages(range) || [];
+          rawMessages = msgs.map(x => x?.message || x?.mes || "");
+        } else if (window.parent?.SillyTavern?.getContext) {
+          const ctx = window.parent.SillyTavern.getContext();
+          const chat = Array.isArray(ctx?.chat) ? ctx.chat : [];
+          const sliceEnd = curId >= 0 ? Math.min(chat.length, curId + 1) : chat.length;
+          rawMessages = chat.slice(0, sliceEnd).map(x => x?.mes || "");
+        }
+
+        if (rawMessages.length > 0) {
+          STATE = replayChatUpdates(STATE, rawMessages);
+          selectedRegionId = STATE.利奥?.所在地ID || "kyaro";
+          // 同步最新状态写回 chat 变量，供世界书章节路由与其他脚本共享
+          const setter = window.insertOrAssignVariables || window.parent.insertOrAssignVariables;
+          if (typeof setter === "function") {
+            setter({ stat_data: STATE }, { type: "chat" });
+          }
+        }
+      } catch (err) {
+        console.warn("[DunanHUD] MVU 同步回退至默认态:", err);
+      }
+    }
+
+    function sendAction(text) {
+      if (isInTavern()) {
+        try {
+          const $parent = window.parent.$;
+          if ($parent && $parent("#send_textarea").length) {
+            $parent("#send_textarea").val(text).trigger("input");
+            showToast("已填入酒馆输入框，可直接发送或微调！");
+            return;
+          }
+        } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast("指令已生成：" + text.slice(0, 42) + (text.length > 42 ? "…" : ""));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* ============================================================
+       4. 渲染引擎
+       ============================================================ */
+    const factionMap = {
+      highland: { label: "海兰德王国", cls: "red" },
+      alliance: { label: "乔斯顿都市同盟", cls: "blue" },
+      player: { label: "利奥本据地", cls: "" },
+      neutral: { label: "中立/域外邦国", cls: "green" }
+    };
+
+    function getRegionName(id) {
+      const r = REGIONS.find(x => x.id === id);
+      return r ? r.name : id;
+    }
+
+    function renderHeader() {
+      const t = STATE.世界时间;
+      document.getElementById("hdrDate").textContent = `太阳历 ${t.太阳历年}年 ${t.月份}月${t.日期}日 · ${t.时段}`;
+      document.getElementById("hdrWeather").textContent = t.天气;
+      document.getElementById("hdrLocation").textContent = `${getRegionName(STATE.利奥.所在地ID)} · ${STATE.利奥.所在地详细}`;
+      document.getElementById("hdrPotch").textContent = Number(STATE.利奥.波奇 || 0).toLocaleString();
+      document.getElementById("hdrStars").textContent = `${STATE.宿星石板.已招募数量} / 108`;
+      document.getElementById("hdrHp").textContent = `${STATE.利奥.HP}/${STATE.利奥.最大HP}`;
+    }
+
+    function renderContextActions() {
+      const mode = STATE.战斗引擎?.当前模式 || "自由探索";
+      document.getElementById("engineModeTag").textContent = mode;
+      const box = document.getElementById("contextActionContainer");
+
+      if (mode === "单挑") {
+        const d = STATE.战斗引擎.单挑状态;
+        box.innerHTML = `
+          <div style="padding:10px 12px; border-radius:8px; background:rgba(224,86,86,0.12); border:1px solid rgba(224,86,86,0.38); margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+              <b>⚔️ 宿命单挑 · 第 ${d.回合数 || 1} 回合</b>
+              <span>利奥 HP ${d.我方HP} vs ${d.对手名} HP ${d.对手HP}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--c-parchment); font-style:italic;">
+              对手台词暗示：${d.对手暗示台词 || "对手沉住气注视着你的破绽……"}
+            </div>
+          </div>
+          <div class="action-grid" style="grid-template-columns:repeat(3,1fr);">
+            <button class="action-btn primary" onclick="sendAction('【单挑出招：攻击】我看准对手破绽，紧握玄觉双拐果断正面突刺攻击！')">
+              <div class="action-icon"><i class="fa-solid fa-sword"></i></div>
+              <div><div class="action-label">⚔️ 攻击</div><div class="action-desc">克制舍身一击</div></div>
+            </button>
+            <button class="action-btn blue" onclick="sendAction('【单挑出招：防御】我沉下重心架起双拐严密防御，等待弹反对方的攻势！')">
+              <div class="action-icon"><i class="fa-solid fa-shield"></i></div>
+              <div><div class="action-label">🛡️ 防御</div><div class="action-desc">弹反普通攻击</div></div>
+            </button>
+            <button class="action-btn danger" onclick="sendAction('【单挑出招：舍身一击】我凝聚全身气势与纹章之力，不顾防御轰出破防的舍身一击！')">
+              <div class="action-icon"><i class="fa-solid fa-fire"></i></div>
+              <div><div class="action-label">🔥 舍身一击</div><div class="action-desc">击碎防御姿态</div></div>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === "军团战") {
+        const w = STATE.战斗引擎.军团战状态;
+        box.innerHTML = `
+          <div style="padding:10px 12px; border-radius:8px; background:rgba(230,168,58,0.12); border:1px solid rgba(230,168,58,0.38); margin-bottom:10px; font-size:12px;">
+            <b>🚩 ${w.战役名 || "杜南大会战"}</b>（${w.战况阶段}） · 我方战力 <b>${w.我方战力}</b> vs 敌方战力 <b>${w.敌方战力}</b>
+          </div>
+          <div class="action-grid">
+            <button class="action-btn primary" onclick="sendAction('【军团战指令：全军突击】我高举辉盾军旗，命前排骑兵与狗头人步兵正面冲垮敌阵！')">
+              <div class="action-icon"><i class="fa-solid fa-horse-head"></i></div>
+              <div><div class="action-label">正面铁骑突击</div><div class="action-desc">高爆发压制，考验士气</div></div>
+            </button>
+            <button class="action-btn blue" onclick="sendAction('【军团战指令：军师奇谋】我请军师修/艾普尔发动火攻或翼人迂回奇袭，打乱敌军部署！')">
+              <div class="action-icon"><i class="fa-solid fa-chess"></i></div>
+              <div><div class="action-label">发动军师奇谋</div><div class="action-desc">火攻、伏兵或断粮劫营</div></div>
+            </button>
+            <button class="action-btn" onclick="sendAction('【军团战指令：纹章魔导轰击】命路克与珍妮的纹章魔导队远程齐射，撕裂敌方重甲防线！')">
+              <div class="action-icon"><i class="fa-solid fa-wind"></i></div>
+              <div><div class="action-label">纹章魔导齐射</div><div class="action-desc">远程元素压制</div></div>
+            </button>
+            <button class="action-btn" onclick="sendAction('【军团战指令：稳固防线并鼓舞】我以辉盾微光稳定阵脚，收拢伤兵重整士气。')">
+              <div class="action-icon"><i class="fa-solid fa-shield-heart"></i></div>
+              <div><div class="action-label">稳守阵线 · 鼓舞</div><div class="action-desc">降低宿星伤亡风险</div></div>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === "料理对决") {
+        box.innerHTML = `
+          <div style="font-size:12px; color:var(--c-parchment); margin-bottom:10px;">
+            🔥 <b>海耀料理铁人对决</b>！为评委搭配一套征服味蕾的绝世菜单：
+          </div>
+          <div class="action-grid">
+            <button class="action-btn primary" onclick="sendAction('【料理对决·豪迈肉宴流】前菜：凉拌脆笋｜主菜：秘制焦香烤鹿排（重辣提香）｜甜点：冰镇蜜瓜！')">
+              <div class="action-icon"><i class="fa-solid fa-drumstick-bite"></i></div>
+              <div><div class="action-label">豪迈肉宴套餐</div><div class="action-desc">维克多、狗头人等肉食评委最爱</div></div>
+            </button>
+            <button class="action-btn blue" onclick="sendAction('【料理对决·精致甜鲜流】前菜：杜南鲜鱼刺身｜主菜：奶油白酱炖嫩鸡｜甜点：特浓蜂蜜蛋糕！')">
+              <div class="action-icon"><i class="fa-solid fa-cake-candles"></i></div>
+              <div><div class="action-label">精致甜鲜套餐</div><div class="action-desc">七美、翼人与挑食评委最爱</div></div>
+            </button>
+            <button class="action-btn" onclick="sendAction('【料理对决·中华锅气绝技】前菜：翡翠蒸饺｜主菜：海耀秘传苍月炒饭｜甜点：桂花杏仁豆腐！')">
+              <div class="action-icon"><i class="fa-solid fa-bowl-rice"></i></div>
+              <div><div class="action-label">中华苍月秘传</div><div class="action-desc">海耀拿手绝活，泛用高分</div></div>
+            </button>
+            <button class="action-btn danger" onclick="sendAction('【料理对决·整活黑暗奇袭】前菜：辣椒酱拌水果｜主菜：七美风神秘大乱炖｜甜点：酱油布丁！')">
+              <div class="action-icon"><i class="fa-solid fa-pepper-hot"></i></div>
+              <div><div class="action-label">整活黑暗料理</div><div class="action-desc">触发评委石化爆笑名场面</div></div>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 默认：自由探索模式
+      const locName = getRegionName(STATE.利奥.所在地ID);
+      box.innerHTML = `
+        <div class="action-grid">
+          <button class="action-btn primary" onclick="sendAction('【探索当地】我在${locName}四处走走，细看街巷风貌、当地居民动向，看看能否偶遇奇人异士或隐藏奇遇。')">
+            <div class="action-icon"><i class="fa-solid fa-binoculars"></i></div>
+            <div><div class="action-label">探索${locName}</div><div class="action-desc">触发街巷奇遇与宿星偶遇</div></div>
+          </button>
+          <button class="action-btn blue" onclick="sendAction('【酒馆打听】我走进${locName}最热闹的酒馆点两杯饮品，向老板和旅人打听杜南各地的最新传闻与宿星行踪。')">
+            <div class="action-icon"><i class="fa-solid fa-beer-mug-empty"></i></div>
+            <div><div class="action-label">进酒馆听传闻</div><div class="action-desc">刷新线索、招募情报与八卦</div></div>
+          </button>
+          <button class="action-btn" onclick="sendAction('【交易所跑商】我去${locName}的交易所查看今日特产进出货行情，看看倒腾什么货物最赚波奇！')">
+            <div class="action-icon"><i class="fa-solid fa-scale-unbalanced"></i></div>
+            <div><div class="action-label">逛交易所跑商</div><div class="action-desc">低买高卖赚波奇、筹备军费</div></div>
+          </button>
+          <button class="action-btn" onclick="sendAction('【同伴独处日常】趁着难得的喘息时光，我找乔伊（或心仪的男性同伴）一起喝两杯、练练手或并肩坐一会儿，坦荡聊聊彼此的心事。')">
+            <div class="action-icon"><i class="fa-solid fa-heart"></i></div>
+            <div><div class="action-label">与乔伊/男性同伴独处</div><div class="action-desc">提升同伴好感与专属情感羁绊</div></div>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderChapterAndRumors() {
+      document.getElementById("chapterName").textContent = STATE.世界格局.当前章节名 || "第一章 · 断崖誓言与暗夜突袭";
+      document.getElementById("chapterStatusTag").textContent = STATE.世界格局.章节状态 || "进行中";
+      document.getElementById("eraSituation").textContent = STATE.世界格局.当前时代局势;
+
+      const rList = document.getElementById("rumorList");
+      const rumors = STATE.世界格局.动态传闻板 || [];
+      rList.innerHTML = rumors.length
+        ? rumors.map(r => `
+            <div class="rumor-item">
+              <span>${r}</span>
+              <button class="mini-go-btn" onclick="sendAction('【追查传闻】我对这条传闻很感兴趣：${r.replace(/'/g, "")}——决定立刻出发去调查！')">追查</button>
+            </div>
+          `).join("")
+        : `<div style="font-size:12px; color:var(--c-text-muted);">暂无新传闻，去酒馆喝一杯打听消息吧。</div>`;
+
+      const bList = document.getElementById("butterflyList");
+      const effects = STATE.世界格局.历史蝴蝶效应 || [];
+      bList.innerHTML = effects.length
+        ? effects.map(e => `<span class="tag green" style="margin:0 6px 6px 0;"><i class="fa-solid fa-butterfly" style="margin-right:4px;"></i>${e}</span>`).join("")
+        : "尚未改写重大历史节点——你的每一个善举、预警或深情挽留，都将在此刻下改变杜南命运的轨迹。";
+    }
+
+    function renderMap() {
+      const stage = document.getElementById("dunanMapStage");
+      stage.innerHTML = REGIONS.map(r => {
+        const isCurr = r.id === STATE.利奥.所在地ID;
+        const isSel = r.id === selectedRegionId;
+        return `
+          <div class="map-pin ${r.faction} ${isCurr ? "current" : ""} ${isSel ? "selected" : ""}"
+               style="left:${r.x}%; top:${r.y}%;"
+               onclick="selectRegion('${r.id}')"
+               title="${r.name}">
+            <span class="map-pin-label">${r.name}</span>
+          </div>
+        `;
+      }).join("");
+      selectRegion(selectedRegionId, false);
+    }
+
+    function selectRegion(id, rerenderPins = true) {
+      selectedRegionId = id;
+      const r = REGIONS.find(x => x.id === id) || REGIONS[0];
+      const f = factionMap[r.faction] || factionMap.neutral;
+      document.getElementById("regName").textContent = r.name;
+      document.getElementById("regEn").textContent = r.en;
+      document.getElementById("regDesc").textContent = r.desc;
+      document.getElementById("regTradeHint").innerHTML = `<i class="fa-solid fa-coins" style="color:var(--c-primary); margin-right:5px;"></i>${r.trade}`;
+      const fTag = document.getElementById("regFaction");
+      fTag.textContent = f.label;
+      fTag.className = "tag " + f.cls;
+
+      document.getElementById("btnTravelHere").onclick = () =>
+        sendAction(`【大地图启程】我决定收拾行囊，带队前往「${r.name}（${r.en}）」，请描绘沿途风景与抵达后的风貌！`);
+      document.getElementById("btnRumorHere").onclick = () =>
+        sendAction(`【打听${r.name}情报】我想了解「${r.name}」目前有什么值得追查的宿星线索、商路差价或特殊事件。`);
+
+      if (rerenderPins) renderMap();
+    }
+
+    function renderPartyAndTwins() {
+      const r = STATE.利奥;
+      document.getElementById("riouLvTag").textContent = `Lv.${r.等级 || 5}`;
+      document.getElementById("valRiouHp").textContent = `${r.HP} / ${r.最大HP}`;
+      const hpPct = Math.max(0, Math.min(100, Math.round((r.HP / Math.max(1, r.最大HP)) * 100)));
+      document.getElementById("barRiouHp").style.width = `${hpPct}%`;
+      document.getElementById("valWeapon").textContent = `${r.武器名 || "玄觉双拐"} Lv.${r.武器等级 || 1}`;
+      document.getElementById("valRunes").textContent = (r.持有纹章 || ["未觉醒"]).join(" · ");
+
+      const starName = (id) => {
+        if (!id) return null;
+        const s = ALL_STARS.find(x => x.id === id);
+        return s ? { name: s.name_cn, role: s.role } : { name: id, role: "宿星成员" };
+      };
+
+      const renderRow = (arr, targetId) => {
+        document.getElementById(targetId).innerHTML = (arr || [null, null, null]).map((id, i) => {
+          const info = starName(id);
+          return info
+            ? `<div class="party-slot filled"><div style="font-size:13px; font-weight:700; color:var(--c-parchment);">${info.name}</div><div style="font-size:10.5px; color:var(--c-primary);">${info.role}</div></div>`
+            : `<div class="party-slot"><div style="font-size:11px; color:var(--c-text-muted); text-align:center;">空位 #${i + 1}</div></div>`;
+        }).join("");
+      };
+
+      renderRow(STATE.小队编成.前排, "frontRowGrid");
+      renderRow(STATE.小队编成.后排, "backRowGrid");
+
+      const activeIds = [...(STATE.小队编成.前排 || []), ...(STATE.小队编成.后排 || [])].filter(Boolean);
+      const activeUnites = UNITE_ATTACKS.filter(u => u.members.every(m => activeIds.includes(m)));
+      document.getElementById("uniteSkillsBox").innerHTML = activeUnites.length
+        ? activeUnites.map(u => `<span class="tag" title="${u.desc}">⚡ ${u.name}</span>`).join("")
+        : `<span style="font-size:11px; color:var(--c-text-muted);">同时编入羁绊搭档（如利奥+乔伊 / 利奥+七美 / 维克多+弗利克）即可激活合体技！</span>`;
+
+      const comps = STATE.同伴关系 || {};
+      document.getElementById("companionsGrid").innerHTML = Object.entries(comps).map(([k, c]) => {
+        const pct = Math.max(0, Math.min(100, Math.round((c.好感 + 100) / 2)));
+        return `
+        <div class="star-card ${c.立场 === "同伴" ? "recruited" : ""}" onclick="sendAction('【与同伴互动】我想联系或寻找${c.称呼}（当前位于${getRegionName(c.所在位置)}）。')">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <b style="font-size:13px; color:var(--c-parchment);">${c.称呼}</b>
+            <span class="tag ${c.好感 < 0 ? "red" : c.立场 === "同伴" ? "green" : "blue"}">${c.立场} · ${c.好感}</span>
+          </div>
+          <div class="bar-track" style="height:5px; margin-bottom:5px;"><div class="bar-fill ${c.好感 < 0 ? "red" : c.好感 >= 80 ? "" : "blue"}" style="width:${pct}%"></div></div>
+          <div style="font-size:11px; color:var(--c-primary); margin-bottom:3px;"><i class="fa-solid fa-location-dot"></i> ${getRegionName(c.所在位置)}</div>
+          <div style="font-size:11px; color:var(--c-text-muted);">${c.当前心境 || "静候重逢"}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderStars() {
+      const q = (document.getElementById("starSearch").value || "").trim().toLowerCase();
+      const recSet = new Set(STATE.宿星石板.已招募ID || []);
+      const rumSet = new Set(STATE.宿星石板.已获传闻ID || []);
+
+      const list = ALL_STARS.filter(s => {
+        if (starFilter === "recruited" && !recSet.has(s.id)) return false;
+        if (starFilter === "rumored" && !rumSet.has(s.id)) return false;
+        if ((starFilter === "天罡" || starFilter === "地煞") && s.group !== starFilter) return false;
+        if (q) {
+          const hay = `${s.name_cn} ${s.star_cn} ${s.role} ${getRegionName(s.region_id)} ${s.clue || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countBar = document.getElementById("starsCountBar");
+      if (countBar) {
+        countBar.innerHTML = `<span>✨ 宿星石板已加载全员 <b>${ALL_STARS.length}</b> 位（当前筛选显示 <b>${list.length}</b> 位 · 上下滚动浏览 #001 ~ #${String(ALL_STARS.length).padStart(3, "0")}）</span><span style="color:var(--c-text-muted);">点击任意星宿可直接发送寻访指令</span>`;
+      }
+
+      document.getElementById("starsGrid").innerHTML = list.map(s => {
+        const isRec = recSet.has(s.id);
+        const isRum = rumSet.has(s.id);
+        const statusBadge = isRec
+          ? `<span class="tag green">已入队</span>`
+          : isRum
+            ? `<span class="tag blue">有线索</span>`
+            : `<span class="tag" style="opacity:0.75;">未招募</span>`;
+        const loc = getRegionName(s.region_id);
+        const num = String(s.index || 0).padStart(3, "0");
+        const actionTxt = isRec
+          ? `【与宿星互动】我想找已入队的「${s.name_cn}（${s.star_cn}）」聊聊天或邀其入队。`
+          : `【寻找宿星】我想根据线索前往「${loc}」寻找并尝试招募「${s.name_cn}（${s.star_cn}）」！`;
+        return `
+          <div class="star-card ${isRec ? "recruited" : isRum ? "rumored" : ""}" onclick="sendAction('${actionTxt.replace(/'/g, "")}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:3px;">
+              <b style="font-size:12.5px; color:var(--c-parchment);"><span style="color:var(--c-text-muted); font-weight:500;">#${num}</span> ${s.name_cn}</b>
+              ${statusBadge}
+            </div>
+            <div style="font-size:10.5px; color:var(--c-primary); margin-bottom:3px;">${s.star_cn} · ${s.role} · ${loc}</div>
+            <div style="font-size:11px; color:var(--c-text-muted);">${s.clue || s.weapon_or_rune || "前往各地酒馆或委托里奇蒙侦探社打听行踪。"}</div>
+          </div>
+        `;
+      }).join("") || `<div style="font-size:12px; color:var(--c-text-muted); padding:16px;">未找到匹配的宿星。</div>`;
+    }
+
+    function renderHQAndFactions() {
+      const hq = STATE.本据地;
+      document.getElementById("hqTitle").textContent = hq.已解锁 ? `${hq.城塞名}（繁荣运转中）` : `${hq.城塞名}（尚未收复）`;
+      document.getElementById("hqLevelTag").textContent = `Lv.${hq.城塞等级}`;
+      document.getElementById("hqTroops").textContent = Number(hq.总兵力 || 0).toLocaleString();
+      document.getElementById("hqMorale").textContent = hq.士气;
+
+      const built = new Set(hq.已建设施 || []);
+      document.getElementById("hqFacilitiesGrid").innerHTML = HQ_FACILITIES.map(f => {
+        const unlocked = hq.已解锁 && (built.has(f.id) || hq.城塞等级 >= f.unlockLv);
+        return `
+          <button class="action-btn ${unlocked ? "" : ""}" style="opacity:${unlocked ? 1 : 0.52}; padding:8px 10px;"
+                  onclick="sendAction('${unlocked ? f.cmd : `【打听城建设施】我想了解如何解锁北窗古城的「${f.name}」（需城塞 Lv.${f.unlockLv}）。`}')">
+            <div class="action-icon"><i class="fa-solid ${f.icon}"></i></div>
+            <div>
+              <div class="action-label" style="font-size:12px;">${f.name}</div>
+              <div class="action-desc">${unlocked ? "点击进入互动" : `Lv.${f.unlockLv} 解锁`}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const facs = STATE.世界格局.六大势力关系 || {};
+      document.getElementById("factionsBars").innerHTML = Object.entries(facs).map(([name, val]) => {
+        const pct = Math.max(0, Math.min(100, Math.round((val + 100) / 2)));
+        const cls = val >= 30 ? "green" : val <= -20 ? "red" : "blue";
+        const mood = val >= 50 ? "铁杆盟友" : val >= 15 ? "友善往来" : val >= -15 ? "中立观望" : val >= -50 ? "敌意紧张" : "全面交战";
+        return `
+          <div class="bar-row">
+            <div class="bar-head"><span>${name} <small style="color:var(--c-text-muted);">(${mood})</small></span><b>${val > 0 ? "+" + val : val}</b></div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderContextActions();
+      renderChapterAndRumors();
+      renderMap();
+      renderPartyAndTwins();
+      renderStars();
+      renderHQAndFactions();
+    }
+
+    /* 独立预览模式模拟切换 */
+    function switchPreviewMode(mode) {
+      STATE.战斗引擎.当前模式 = mode;
+      renderContextActions();
+      document.querySelector('[data-tab="tab-play"]').click();
+      showToast(`已切换预览模式：${mode}`);
+    }
+
+    /* 事件绑定 */
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".loop-step").forEach(step => {
+      step.addEventListener("click", () => {
+        document.querySelectorAll(".loop-step").forEach(s => s.classList.remove("active"));
+        step.classList.add("active");
+        const targetTab = step.dataset.jump;
+        const tabBtn = document.querySelector(`[data-tab="${targetTab}"]`);
+        if (tabBtn) tabBtn.click();
+      });
+    });
+
+    document.querySelectorAll("#starFilters .filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#starFilters .filter-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        starFilter = pill.dataset.filter;
+        renderStars();
+      });
+    });
+
+    document.getElementById("starSearch").addEventListener("input", renderStars);
+
+    document.getElementById("btnCollapse").addEventListener("click", () => {
+      const shell = document.getElementById("hudShell");
+      shell.classList.toggle("collapsed");
+      const icon = document.getElementById("collapseIcon");
+      icon.className = shell.classList.contains("collapsed") ? "fa-solid fa-chevron-down" : "fa-solid fa-chevron-up";
+    });
+
+    /* 尝试异步加载完整 108 宿星 JSON（支持 HTTP 本地预览与酒馆环境） */
+    fetch("../data/stars_108.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && Array.isArray(data.stars) && data.stars.length) {
+          ALL_STARS = data.stars;
+          renderStars();
+          renderPartyAndTwins();
+        }
+      })
+      .catch(() => {});
+
+    hydrateFromTavern();
+    renderAll();
+  </script>
+</body>
+</html>

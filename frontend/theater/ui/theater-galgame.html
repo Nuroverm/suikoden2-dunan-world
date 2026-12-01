@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style id="wsTheaterStyle">
+/*__THEATER_CSS__*/
+</style>
+</head>
+<body>
+
+<textarea id="wsTheaterRaw" style="display:none">$1</textarea>
+
+<!-- 模式一：楼层内纯净小剧场对话流（无顶栏、无设置入口，Play 按键独立置于对话流下方不遮挡正文） -->
+<div class="theater-shell" id="theaterShell" data-ws-theater="1">
+  <div class="dialogue-stream" id="dialogueStream"></div>
+
+  <div class="inline-preview-bar" id="inlinePreviewBar">
+    <img class="inline-preview-img" id="previewImg" alt="角色头像" />
+    <div class="inline-preview-info">
+      <div style="font-weight:700;font-size:13px;margin-bottom:3px;" id="previewTitle"></div>
+      <div style="color:var(--muted);" id="previewSub"></div>
+    </div>
+    <button type="button" class="drawer-close" id="closePreviewBtn">收起</button>
+  </div>
+
+  <div class="th-play-row" id="thPlayRow">
+    <button type="button" class="th-play-btn" id="playToggleBtn" title="进入 Galgame 演出">
+      <svg class="ui-ico filled" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+      <span>播放本场剧场</span>
+    </button>
+  </div>
+
+  <!-- 降级挂载点：仅在无法穿透宿主窗口时将舞台放进这里 -->
+  <div id="inlineStageMount"></div>
+</div>
+
+<!-- 模式二：纯净全屏 Galgame 舞台（无顶栏、无设置面板，操作收进对话框底边） -->
+<div class="gal-stage-root" id="galStage" tabindex="0">
+  <div class="gal-bg"></div>
+  <div class="gal-atmo-overlay" id="galAtmoOverlay"></div>
+  <div class="gal-vignette"></div>
+  <div class="gal-speaker-aura" id="galSpeakerAura"></div>
+
+  <div class="gal-actors-layer" id="galActorsLayer">
+    <canvas class="gal-l2d-canvas" id="galL2dCanvas"></canvas>
+    <div class="gal-sprites-host" id="galSpritesHost"></div>
+  </div>
+
+  <div class="gal-l2d-toast" id="galL2dToast"></div>
+
+  <button type="button" class="gal-unhide-pill" id="btnUnhideUi">恢复对话框</button>
+
+  <!-- 视觉小说底部磨砂对话框（左置圆形头像 + 主题色竖条 + 几何窗格角饰） -->
+  <div class="gal-dialogue-dock" id="galDialogueDock">
+    <div class="gal-dialogue-inner" id="galDialogueInner">
+      <div class="gal-dock-avatar is-hidden" id="galDockAvatar" title="点击放大头像">
+        <img id="galDockAvatarImg" alt="" />
+        <span class="gal-dock-avatar-fb" id="galDockAvatarFb"></span>
+      </div>
+      <div class="gal-dock-body">
+        <div class="gal-name-row">
+          <div class="gal-nameplate" id="galNameplate">旁白</div>
+          <div class="gal-chip emo-pill hidden" id="galEmoTag">默认</div>
+          <div class="gal-chip meta-pill hidden" id="galMetaTag"></div>
+        </div>
+        <div class="gal-textbox">
+          <svg class="gal-lattice gal-lattice-tr" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M4 12 H44 M12 4 V44 M24 4 V28 H44 M34 4 V18 H44 M4 20 H24"/>
+          </svg>
+          <svg class="gal-lattice gal-lattice-br" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M4 36 H44 M12 44 V4 M24 44 V20 H44 M34 44 V30 H44 M4 28 H24"/>
+          </svg>
+          <div class="gal-text-content" id="galTextContent"></div>
+          <div class="gal-textbox-meta">
+            <div class="gal-quick-ops">
+              <span class="gal-step-num" id="stageProgressText">1 / 1</span>
+              <button type="button" class="gal-mini-btn" id="btnPrev" title="上一句">上一句</button>
+              <button type="button" class="gal-mini-btn" id="btnAuto" title="自动播放">自动</button>
+              <button type="button" class="gal-mini-btn" id="btnSound" title="切换剧场音效与环境白噪音">音效：开</button>
+              <button type="button" class="gal-mini-btn" id="btnStageLog" title="对话履历">履历</button>
+              <button type="button" class="gal-mini-btn" id="btnHideUi" title="隐藏对话框欣赏立绘">纯享</button>
+              <button type="button" class="gal-mini-btn" id="btnToggleFullscreen" title="切换全屏">全屏</button>
+              <button type="button" class="gal-mini-btn" id="btnAutoClose" title="播放完毕后自动关闭小剧场">播完关闭</button>
+              <button type="button" class="gal-mini-btn" id="btnLocalCache" title="美术资源本地缓存（下次无需重新下载）">本地缓存</button>
+              <button type="button" class="gal-mini-btn danger" id="btnExitStage" title="退出演出 (Esc)">退出</button>
+            </div>
+            <span class="gal-next-pulse"><span id="galHintText">点击继续</span><svg class="ui-ico filled gal-next-tri" viewBox="0 0 16 16"><polygon points="3,5 13,5 8,12"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gal-progress-track"><div class="gal-progress-fill" id="galProgressFill"></div></div>
+
+  <!-- 美术资产预加载遮罩：先下载加载好背景/立绘/服装，再开始播放 -->
+  <div class="gal-preload-overlay" id="galPreloadOverlay" aria-hidden="true">
+    <div class="gal-preload-card">
+      <div class="gal-preload-title" id="galPreloadTitle">正在加载本场美术资产…</div>
+      <div class="gal-preload-bar"><div class="gal-preload-fill" id="galPreloadFill"></div></div>
+      <div class="gal-preload-meta" id="galPreloadMeta">准备下载舞台背景与角色立绘</div>
+      <button type="button" class="gal-preload-skip" id="galPreloadSkipBtn">跳过等待立即播放</button>
+    </div>
+  </div>
+
+  <!-- 舞台内履历弹窗 -->
+  <div class="stage-overlay-modal" id="stageLogModal">
+    <div class="stage-modal-card">
+      <div class="stage-modal-head">
+        <span>对话履历（点击任意一句跳转演出）</span>
+        <button type="button" class="drawer-close" id="closeStageLogBtn">关闭</button>
+      </div>
+      <div class="stage-modal-body">
+        <div class="log-list" id="logList"></div>
+      </div>
+    </div>
+  </div>
+  <!-- 舞台内头像放大灯箱 -->
+  <div class="avatar-zoom-modal" id="avatarZoomModal" aria-hidden="true">
+    <div class="avatar-zoom-card" id="avatarZoomCard">
+      <img class="avatar-zoom-img" id="avatarZoomImg" alt="" />
+      <div class="avatar-zoom-caption">
+        <div class="avatar-zoom-title" id="avatarZoomTitle"></div>
+        <div class="avatar-zoom-sub" id="avatarZoomSub"></div>
+        <div class="avatar-zoom-hint">点击任意处或按 Esc 关闭</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="wsTheaterScript">
+/*__THEATER_SCRIPT__*/
+</script>
+</body>
+</html>

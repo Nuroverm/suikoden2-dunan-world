@@ -1,0 +1,856 @@
+{
+  "pesmerga": {
+    "id": "pesmerga",
+    "name_cn": "佩斯梅加",
+    "name_en": "Pesmerga",
+    "file": "pesmerga.webp",
+    "source_title": "File:Pesmerga (S2 HDR portrait).png"
+  },
+  "kiba": {
+    "id": "kiba",
+    "name_cn": "木场",
+    "name_en": "Kiba",
+    "file": "kiba.webp",
+    "source_title": "File:Kiba (S2 HDR portrait).png"
+  },
+  "ninai": {
+    "id": "ninai",
+    "name_cn": "妮娜",
+    "name_en": "Nina",
+    "file": "ninai.webp",
+    "source_title": "File:Nina (S2 HDR portrait).png"
+  },
+  "hauser": {
+    "id": "hauser",
+    "name_cn": "豪瑟",
+    "name_en": "Hauser",
+    "file": "hauser.webp",
+    "source_title": "File:Hauser (S2 HDR portrait).png"
+  },
+  "riliu": {
+    "id": "riliu",
+    "name_cn": "利奥",
+    "name_en": "Riliu",
+    "file": "riliu.webp",
+    "source_title": "File:Hero (S2 HDR portrait).png"
+  },
+  "teresa": {
+    "id": "teresa",
+    "name_cn": "特蕾莎",
+    "name_en": "Teresa",
+    "file": "teresa.webp",
+    "source_title": "File:Teresa (S2 HDR portrait).png"
+  },
+  "sierra": {
+    "id": "sierra",
+    "name_cn": "塞拉",
+    "name_en": "Sierra",
+    "file": "sierra.webp",
+    "source_title": "File:Sierra (S2 HDR portrait).png"
+  },
+  "riliu_guard_genshu": {
+    "id": "riliu_guard_genshu",
+    "name_cn": "源主",
+    "name_en": "Genshu",
+    "file": "riliu_guard_genshu.webp",
+    "source_title": "File:Genshu (S2 HDR portrait).png"
+  },
+  "camus": {
+    "id": "camus",
+    "name_cn": "卡缪",
+    "name_en": "Camus",
+    "file": "camus.webp",
+    "source_title": "File:Camus (S2 HDR portrait).png"
+  },
+  "pahn_alt_feather": {
+    "id": "pahn_alt_feather",
+    "name_cn": "费瑟",
+    "name_en": "Feather",
+    "file": "pahn_alt_feather.webp",
+    "source_title": "File:Feather (S2 HDR portrait).png"
+  },
+  "nanami": {
+    "id": "nanami",
+    "name_cn": "七美",
+    "name_en": "Nanami",
+    "file": "nanami.webp",
+    "source_title": "File:Nanami (S2 HDR portrait).png"
+  },
+  "killey": {
+    "id": "killey",
+    "name_cn": "基利",
+    "name_en": "Killey",
+    "file": "killey.webp",
+    "source_title": "File:Killey (S2 HDR portrait).png"
+  },
+  "leona": {
+    "id": "leona",
+    "name_cn": "蕾奥娜",
+    "name_en": "Leona",
+    "file": "leona.webp",
+    "source_title": "File:Leona (S2 HDR portrait).png"
+  },
+  "hix": {
+    "id": "hix",
+    "name_cn": "希克斯",
+    "name_en": "Hix",
+    "file": "hix.webp",
+    "source_title": "File:Hix (S2 HDR portrait).png"
+  },
+  "lo_wen": {
+    "id": "lo_wen",
+    "name_cn": "洛文",
+    "name_en": "Lo Wen",
+    "file": "lo_wen.webp",
+    "source_title": "File:Lo Wen (S2 HDR portrait).png"
+  },
+  "apple": {
+    "id": "apple",
+    "name_cn": "艾普尔",
+    "name_en": "Apple",
+    "file": "apple.webp",
+    "source_title": "File:Apple (S2 HDR portrait).png"
+  },
+  "kinnison": {
+    "id": "kinnison",
+    "name_cn": "基尼森",
+    "name_en": "Kinnison",
+    "file": "kinnison.webp",
+    "source_title": "File:Kinnison (S2 HDR portrait).png"
+  },
+  "zamza": {
+    "id": "zamza",
+    "name_cn": "扎姆扎",
+    "name_en": "Zamza",
+    "file": "zamza.webp",
+    "source_title": "File:Zamza (S2 HDR portrait).png"
+  },
+  "shiro": {
+    "id": "shiro",
+    "name_cn": "白丸",
+    "name_en": "Shiro",
+    "file": "shiro.webp",
+    "source_title": "File:Shiro (S2 HDR portrait).png"
+  },
+  "yam_koo": {
+    "id": "yam_koo",
+    "name_cn": "彦古",
+    "name_en": "Yam Koo",
+    "file": "yam_koo.webp",
+    "source_title": "File:Yam Koo (S2 HDR portrait).png"
+  },
+  "gijimu": {
+    "id": "gijimu",
+    "name_cn": "吉吉姆",
+    "name_en": "Gijimu",
+    "file": "gijimu.webp",
+    "source_title": "File:Gijimu (S2 HDR portrait).png"
+  },
+  "badeaux": {
+    "id": "badeaux",
+    "name_cn": "巴多",
+    "name_en": "Badeaux",
+    "file": "badeaux.webp",
+    "source_title": "File:Badeaux (S2 HDR portrait).png"
+  },
+  "mazus": {
+    "id": "mazus",
+    "name_cn": "马祖斯",
+    "name_en": "Mazus",
+    "file": "mazus.webp",
+    "source_title": "File:Mazus (S2 HDR portrait).png"
+  },
+  "marlowe": {
+    "id": "marlowe",
+    "name_cn": "马洛",
+    "name_en": "Marlowe",
+    "file": "marlowe.webp",
+    "source_title": "File:Marlowe (S2 HDR portrait).png"
+  },
+  "tengaar": {
+    "id": "tengaar",
+    "name_cn": "坦加尔",
+    "name_en": "Tengaar",
+    "file": "tengaar.webp",
+    "source_title": "File:Tengaar (S2 HDR portrait).png"
+  },
+  "amanda_kahn": {
+    "id": "amanda_kahn",
+    "name_cn": "卡恩",
+    "name_en": "Kahn",
+    "file": "amanda_kahn.webp",
+    "source_title": "File:Kahn (S2 HDR portrait).png"
+  },
+  "alberto": {
+    "id": "alberto",
+    "name_cn": "阿尔贝托",
+    "name_en": "Alberto",
+    "file": "alberto.webp",
+    "source_title": "File:Alberto (S2 HDR portrait).png"
+  },
+  "tony": {
+    "id": "tony",
+    "name_cn": "托尼",
+    "name_en": "Tony",
+    "file": "tony.webp",
+    "source_title": "File:Tony (S2 HDR portrait).png"
+  },
+  "viki": {
+    "id": "viki",
+    "name_cn": "薇琪",
+    "name_en": "Viki",
+    "file": "viki.webp",
+    "source_title": "File:Viki (S2 HDR portrait).png"
+  },
+  "miklotov": {
+    "id": "miklotov",
+    "name_cn": "米克洛托夫",
+    "name_en": "Miklotov",
+    "file": "miklotov.webp",
+    "source_title": "File:Miklotov (S2 HDR portrait).png"
+  },
+  "jude": {
+    "id": "jude",
+    "name_cn": "裘德",
+    "name_en": "Jude",
+    "file": "jude.webp",
+    "source_title": "File:Jude (S2 HDR portrait).png"
+  },
+  "leblanc_leb": {
+    "id": "leblanc_leb",
+    "name_cn": "勒布朗",
+    "name_en": "Lebrante",
+    "file": "leblanc_leb.webp",
+    "source_title": "File:Lebrante (S2 HDR portrait).png"
+  },
+  "tomo": {
+    "id": "tomo",
+    "name_cn": "智",
+    "name_en": "Tomo",
+    "file": "tomo.webp",
+    "source_title": "File:Tomo (S2 HDR portrait).png"
+  },
+  "karen": {
+    "id": "karen",
+    "name_cn": "卡莲",
+    "name_en": "Karen",
+    "file": "karen.webp",
+    "source_title": "File:Karen (S2 HDR portrait).png"
+  },
+  "meg": {
+    "id": "meg",
+    "name_cn": "梅格",
+    "name_en": "Meg",
+    "file": "meg.webp",
+    "source_title": "File:Meg (S2 HDR portrait).png"
+  },
+  "simone": {
+    "id": "simone",
+    "name_cn": "西蒙",
+    "name_en": "Simone",
+    "file": "simone.webp",
+    "source_title": "File:Simone (S2 HDR portrait).png"
+  },
+  "jess": {
+    "id": "jess",
+    "name_cn": "杰斯",
+    "name_en": "Jess",
+    "file": "jess.webp",
+    "source_title": "File:Jess (S2 HDR portrait).png"
+  },
+  "georg": {
+    "id": "georg",
+    "name_cn": "格奥尔格",
+    "name_en": "Georg",
+    "file": "georg.webp",
+    "source_title": "File:Georg (S2 HDR portrait).png"
+  },
+  "jowy": {
+    "id": "jowy",
+    "name_cn": "乔伊·阿特雷德斯",
+    "name_en": "Jowy Atreides",
+    "file": "jowy.webp",
+    "source_title": "File:Jowy (S2 HDR portrait) 5.png"
+  },
+  "jillia": {
+    "id": "jillia",
+    "name_cn": "吉莉亚",
+    "name_en": "Jillia",
+    "file": "jillia.webp",
+    "source_title": "File:Jillia (S2 HDR portrait).png"
+  },
+  "anabelle": {
+    "id": "anabelle",
+    "name_cn": "安娜贝尔",
+    "name_en": "Anabelle",
+    "file": "anabelle.webp",
+    "source_title": "File:Anabelle (S2 HDR portrait) 2.png"
+  },
+  "pilika": {
+    "id": "pilika",
+    "name_cn": "皮莉卡",
+    "name_en": "Pilika",
+    "file": "pilika.webp",
+    "source_title": "File:Pilika (S2 HDR portrait) 4.png"
+  },
+  "neclord": {
+    "id": "neclord",
+    "name_cn": "涅克洛德",
+    "name_en": "Neclord",
+    "file": "neclord.webp",
+    "source_title": "File:Neclord (S2 HDR portrait).png"
+  },
+  "rowd": {
+    "id": "rowd",
+    "name_cn": "罗德",
+    "name_en": "Rowd",
+    "file": "rowd.webp",
+    "source_title": "File:Rowd (S2 HDR portrait).png"
+  },
+  "leon": {
+    "id": "leon",
+    "name_cn": "莱昂",
+    "name_en": "Leon",
+    "file": "leon.webp",
+    "source_title": "File:Leon (S2 HDR portrait).png"
+  },
+  "ridley": {
+    "id": "ridley",
+    "name_cn": "里德利",
+    "name_en": "Ridley",
+    "file": "ridley.webp",
+    "source_title": "File:Ridley (S2 HDR portrait).png"
+  },
+  "shu": {
+    "id": "shu",
+    "name_cn": "修",
+    "name_en": "Shu",
+    "file": "shu.webp",
+    "source_title": "File:Shu (S2 HDR portrait).png"
+  },
+  "luc": {
+    "id": "luc",
+    "name_cn": "路克",
+    "name_en": "Luc",
+    "file": "luc.webp",
+    "source_title": "File:Luc (S2 HDR portrait).png"
+  },
+  "freed_y": {
+    "id": "freed_y",
+    "name_cn": "弗里德·Y",
+    "name_en": "Freed Y",
+    "file": "freed_y.webp",
+    "source_title": "File:Freed Y (S2 HDR portrait).png"
+  },
+  "shin": {
+    "id": "shin",
+    "name_cn": "真",
+    "name_en": "Shin",
+    "file": "shin.webp",
+    "source_title": "File:Shin (S2 HDR portrait).png"
+  },
+  "tuta": {
+    "id": "tuta",
+    "name_cn": "图塔",
+    "name_en": "Tuta",
+    "file": "tuta.webp",
+    "source_title": "File:Tuta (S2 HDR portrait).png"
+  },
+  "valeria": {
+    "id": "valeria",
+    "name_cn": "瓦莱丽亚",
+    "name_en": "Valeria",
+    "file": "valeria.webp",
+    "source_title": "File:Valeria (S2 HDR portrait).png"
+  },
+  "fitcher": {
+    "id": "fitcher",
+    "name_cn": "菲彻",
+    "name_en": "Fitcher",
+    "file": "fitcher.webp",
+    "source_title": "File:Fitcher (S2 HDR portrait).png"
+  },
+  "kasumi": {
+    "id": "kasumi",
+    "name_cn": "霞",
+    "name_en": "Kasumi",
+    "file": "kasumi.webp",
+    "source_title": "File:Kasumi (S2 HDR portrait).png"
+  },
+  "yuzu": {
+    "id": "yuzu",
+    "name_cn": "柚子",
+    "name_en": "Yuzu",
+    "file": "yuzu.webp",
+    "source_title": "File:Yuzu (S2 HDR portrait).png"
+  },
+  "tsai": {
+    "id": "tsai",
+    "name_cn": "蔡",
+    "name_en": "Tsai",
+    "file": "tsai.webp",
+    "source_title": "File:Tsai (S2 HDR portrait).png"
+  },
+  "tessia_tessai": {
+    "id": "tessia_tessai",
+    "name_cn": "铁斋",
+    "name_en": "Tessai",
+    "file": "tessia_tessai.webp",
+    "source_title": "File:Tessai (S2 HDR portrait).png"
+  },
+  "hanna": {
+    "id": "hanna",
+    "name_cn": "汉娜",
+    "name_en": "Hanna",
+    "file": "hanna.webp",
+    "source_title": "File:Hanna (S2 HDR portrait).png"
+  },
+  "anita": {
+    "id": "anita",
+    "name_cn": "安妮塔",
+    "name_en": "Anita",
+    "file": "anita.webp",
+    "source_title": "File:Anita (S2 HDR portrait).png"
+  },
+  "tenkou": {
+    "id": "tenkou",
+    "name_cn": "天口",
+    "name_en": "Tenkou",
+    "file": "tenkou.webp",
+    "source_title": "File:Tenkou (S2 HDR portrait).png"
+  },
+  "wakaba": {
+    "id": "wakaba",
+    "name_cn": "若叶",
+    "name_en": "Wakaba",
+    "file": "wakaba.webp",
+    "source_title": "File:Wakaba (S2 HDR portrait).png"
+  },
+  "long_chan_chan": {
+    "id": "long_chan_chan",
+    "name_cn": "龙缠缠",
+    "name_en": "Long Chan-Chan",
+    "file": "long_chan_chan.webp",
+    "source_title": "File:L.C. Chan (S2 HDR portrait).png"
+  },
+  "gengen": {
+    "id": "gengen",
+    "name_cn": "根根",
+    "name_en": "Gengen",
+    "file": "gengen.webp",
+    "source_title": "File:Gengen (S2 HDR portrait).png"
+  },
+  "gabocha": {
+    "id": "gabocha",
+    "name_cn": "加博查",
+    "name_en": "Gabocha",
+    "file": "gabocha.webp",
+    "source_title": "File:Gabocha (S2 HDR portrait).png"
+  },
+  "ruth_barbara": {
+    "id": "ruth_barbara",
+    "name_cn": "芭芭拉",
+    "name_en": "Barbara",
+    "file": "ruth_barbara.webp",
+    "source_title": "File:Barbara (S2 HDR portrait).png"
+  },
+  "futch": {
+    "id": "futch",
+    "name_cn": "弗奇",
+    "name_en": "Futch",
+    "file": "futch.webp",
+    "source_title": "File:Futch (S2 HDR portrait).png"
+  },
+  "wakaba_alt_hoy": {
+    "id": "wakaba_alt_hoy",
+    "name_cn": "霍伊",
+    "name_en": "Hoi",
+    "file": "wakaba_alt_hoy.webp",
+    "source_title": "File:Hoi (S2 HDR portrait).png"
+  },
+  "tai_ho": {
+    "id": "tai_ho",
+    "name_cn": "太昊",
+    "name_en": "Tai Ho",
+    "file": "tai_ho.webp",
+    "source_title": "File:Tai Ho (S2 HDR portrait).png"
+  },
+  "bolgan": {
+    "id": "bolgan",
+    "name_cn": "博尔干",
+    "name_en": "Bolgan",
+    "file": "bolgan.webp",
+    "source_title": "File:Bolgan (S2 HDR portrait).png"
+  },
+  "eilie": {
+    "id": "eilie",
+    "name_cn": "艾莉",
+    "name_en": "Eilie",
+    "file": "eilie.webp",
+    "source_title": "File:Eilie (S2 HDR portrait).png"
+  },
+  "vincent": {
+    "id": "vincent",
+    "name_cn": "文森特",
+    "name_en": "Vincent",
+    "file": "vincent.webp",
+    "source_title": "File:Vincent (S2 HDR portrait).png"
+  },
+  "chaco": {
+    "id": "chaco",
+    "name_cn": "查科",
+    "name_en": "Chaco",
+    "file": "chaco.webp",
+    "source_title": "File:Chaco (S2 HDR portrait).png"
+  },
+  "flik": {
+    "id": "flik",
+    "name_cn": "弗利克",
+    "name_en": "Flik",
+    "file": "flik.webp",
+    "source_title": "File:Flik (S2 HDR portrait).png"
+  },
+  "yoshino": {
+    "id": "yoshino",
+    "name_cn": "吉野",
+    "name_en": "Yoshino",
+    "file": "yoshino.webp",
+    "source_title": "File:Yoshino (S2 HDR portrait).png"
+  },
+  "koyu": {
+    "id": "koyu",
+    "name_cn": "小优",
+    "name_en": "Koyu",
+    "file": "koyu.webp",
+    "source_title": "File:Koyu (S2 HDR portrait).png"
+  },
+  "clive": {
+    "id": "clive",
+    "name_cn": "克莱夫",
+    "name_en": "Clive",
+    "file": "clive.webp",
+    "source_title": "File:Clive (S2 HDR portrait).png"
+  },
+  "klaus": {
+    "id": "klaus",
+    "name_cn": "克劳斯",
+    "name_en": "Klaus",
+    "file": "klaus.webp",
+    "source_title": "File:Klaus (S2 HDR portrait).png"
+  },
+  "sheena": {
+    "id": "sheena",
+    "name_cn": "席纳",
+    "name_en": "Sheena",
+    "file": "sheena.webp",
+    "source_title": "File:Sheena (S2 HDR portrait).png"
+  },
+  "millie": {
+    "id": "millie",
+    "name_cn": "米莉",
+    "name_en": "Millie",
+    "file": "millie.webp",
+    "source_title": "File:Millie (S2 HDR portrait).png"
+  },
+  "viktor": {
+    "id": "viktor",
+    "name_cn": "维克多",
+    "name_en": "Viktor",
+    "file": "viktor.webp",
+    "source_title": "File:Viktor (S2 HDR portrait).png"
+  },
+  "humphrey": {
+    "id": "humphrey",
+    "name_cn": "汉弗莱",
+    "name_en": "Humphrey",
+    "file": "humphrey.webp",
+    "source_title": "File:Humphrey (S2 HDR portrait).png"
+  },
+  "shilo": {
+    "id": "shilo",
+    "name_cn": "希洛",
+    "name_en": "Shilo",
+    "file": "shilo.webp",
+    "source_title": "File:Shilo (S2 HDR portrait).png"
+  },
+  "hans": {
+    "id": "hans",
+    "name_cn": "汉斯",
+    "name_en": "Hans",
+    "file": "hans.webp",
+    "source_title": "File:Hans (S2 HDR portrait).png"
+  },
+  "hilda": {
+    "id": "hilda",
+    "name_cn": "希尔达",
+    "name_en": "Hilda",
+    "file": "hilda.webp",
+    "source_title": "File:Hilda (S2 HDR portrait).png"
+  },
+  "stallion": {
+    "id": "stallion",
+    "name_cn": "斯塔利昂",
+    "name_en": "Stallion",
+    "file": "stallion.webp",
+    "source_title": "File:Stallion (S2 HDR portrait).png"
+  },
+  "mukumuku": {
+    "id": "mukumuku",
+    "name_cn": "姆库姆库",
+    "name_en": "Mukumuku",
+    "file": "mukumuku.webp",
+    "source_title": "File:Mukumuku (S2 HDR portrait).png"
+  },
+  "jeane": {
+    "id": "jeane",
+    "name_cn": "珍妮",
+    "name_en": "Jeane",
+    "file": "jeane.webp",
+    "source_title": "File:Jeane (S2 HDR portrait).png"
+  },
+  "annallee": {
+    "id": "annallee",
+    "name_cn": "安娜莉",
+    "name_en": "Annallee",
+    "file": "annallee.webp",
+    "source_title": "File:Annallee (S2 HDR portrait).png"
+  },
+  "rina": {
+    "id": "rina",
+    "name_cn": "莉娜",
+    "name_en": "Rina",
+    "file": "rina.webp",
+    "source_title": "File:Rina (S2 HDR portrait).png"
+  },
+  "taki": {
+    "id": "taki",
+    "name_cn": "塔基",
+    "name_en": "Taki",
+    "file": "taki.webp",
+    "source_title": "File:Taki (S2 HDR portrait).png"
+  },
+  "tetsu": {
+    "id": "tetsu",
+    "name_cn": "铁",
+    "name_en": "Tetsu",
+    "file": "tetsu.webp",
+    "source_title": "File:Tetsu (S2 HDR portrait).png"
+  },
+  "hai_yo": {
+    "id": "hai_yo",
+    "name_cn": "海耀",
+    "name_en": "Hai Yo",
+    "file": "hai_yo.webp",
+    "source_title": "File:Hai Yo (S2 HDR portrait).png"
+  },
+  "richmond": {
+    "id": "richmond",
+    "name_cn": "里奇蒙",
+    "name_en": "Richmond",
+    "file": "richmond.webp",
+    "source_title": "File:Richmond (S2 HDR portrait).png"
+  },
+  "templeton": {
+    "id": "templeton",
+    "name_cn": "坦普尔顿",
+    "name_en": "Templeton",
+    "file": "templeton.webp",
+    "source_title": "File:Templeton (S2 HDR portrait).png"
+  },
+  "gordon": {
+    "id": "gordon",
+    "name_cn": "戈登",
+    "name_en": "Gordon",
+    "file": "gordon.webp",
+    "source_title": "File:Gordon (S2 HDR portrait).png"
+  },
+  "huan": {
+    "id": "huan",
+    "name_cn": "欢",
+    "name_en": "Huan",
+    "file": "huan.webp",
+    "source_title": "File:Huan (S2 HDR portrait).png"
+  },
+  "emilia": {
+    "id": "emilia",
+    "name_cn": "艾米莉亚",
+    "name_en": "Emilia",
+    "file": "emilia.webp",
+    "source_title": "File:Emilia (S2 HDR portrait).png"
+  },
+  "raura": {
+    "id": "raura",
+    "name_cn": "劳拉",
+    "name_en": "Raura",
+    "file": "raura.webp",
+    "source_title": "File:Raura (S2 HDR portrait).png"
+  },
+  "mace_hans_alt_oulan": {
+    "id": "mace_hans_alt_oulan",
+    "name_cn": "欧兰",
+    "name_en": "Oulan",
+    "file": "mace_hans_alt_oulan.webp",
+    "source_title": "File:Oulan (S2 HDR portrait).png"
+  },
+  "gadget": {
+    "id": "gadget",
+    "name_cn": "机关丸",
+    "name_en": "Gadget",
+    "file": "gadget.webp",
+    "source_title": "File:Gadget (S2 HDR portrait).png"
+  },
+  "sid": {
+    "id": "sid",
+    "name_cn": "希德",
+    "name_en": "Sid",
+    "file": "sid.webp",
+    "source_title": "File:Sid (S2 HDR portrait).png"
+  },
+  "sigfried": {
+    "id": "sigfried",
+    "name_cn": "齐格弗里德",
+    "name_en": "Sigfried",
+    "file": "sigfried.webp",
+    "source_title": "File:Siegfried (S2 HDR portrait).png"
+  },
+  "amanda_lorelai": {
+    "id": "amanda_lorelai",
+    "name_cn": "罗蕾莱",
+    "name_en": "Lorelai",
+    "file": "amanda_lorelai.webp",
+    "source_title": "File:Lorelai (S2 HDR portrait).png"
+  },
+  "teng_alt_gantetsu": {
+    "id": "teng_alt_gantetsu",
+    "name_cn": "岩铁",
+    "name_en": "Gantetsu",
+    "file": "teng_alt_gantetsu.webp",
+    "source_title": "File:Gantetsu (S2 HDR portrait).png"
+  },
+  "connell": {
+    "id": "connell",
+    "name_cn": "康奈尔",
+    "name_en": "Connell",
+    "file": "connell.webp",
+    "source_title": "File:Connell (S2 HDR portrait).png"
+  },
+  "rikimaru": {
+    "id": "rikimaru",
+    "name_cn": "力丸",
+    "name_en": "Rikimaru",
+    "file": "rikimaru.webp",
+    "source_title": "File:Rikimaru (S2 HDR portrait).png"
+  },
+  "alex": {
+    "id": "alex",
+    "name_cn": "亚历克斯",
+    "name_en": "Alex",
+    "file": "alex.webp",
+    "source_title": "File:Alex (S2 HDR portrait).png"
+  },
+  "leknaat": {
+    "id": "leknaat",
+    "name_cn": "蕾克娜特",
+    "name_en": "Leknaat",
+    "file": "leknaat.webp",
+    "source_title": "File:Leknaat (S2 HDR portrait).png"
+  },
+  "culgan": {
+    "id": "culgan",
+    "name_cn": "库尔干",
+    "name_en": "Culgan",
+    "file": "culgan.webp",
+    "source_title": "File:Culgan (S2 HDR portrait).png"
+  },
+  "pico": {
+    "id": "pico",
+    "name_cn": "皮科",
+    "name_en": "Pico",
+    "file": "pico.webp",
+    "source_title": "File:Pico (S2 HDR portrait).png"
+  },
+  "sasarai": {
+    "id": "sasarai",
+    "name_cn": "萨萨拉伊",
+    "name_en": "Sasarai",
+    "file": "sasarai.webp",
+    "source_title": "File:Sasarai (S2 HDR portrait).png"
+  },
+  "bob": {
+    "id": "bob",
+    "name_cn": "鲍勃",
+    "name_en": "Bob",
+    "file": "bob.webp",
+    "source_title": "File:Bob (S2 HDR portrait).png"
+  },
+  "luca": {
+    "id": "luca",
+    "name_cn": "卢卡·布莱特",
+    "name_en": "Luca",
+    "file": "luca.webp",
+    "source_title": "File:Luca (S2 HDR portrait).png"
+  },
+  "sasuke": {
+    "id": "sasuke",
+    "name_cn": "佐助",
+    "name_en": "Sasuke",
+    "file": "sasuke.webp",
+    "source_title": "File:Sasuke (S2 HDR portrait).png"
+  },
+  "abizboah": {
+    "id": "abizboah",
+    "name_cn": "阿比兹博亚",
+    "name_en": "Abizboah",
+    "file": "abizboah.webp",
+    "source_title": "File:Abizboah (S2 HDR portrait).png"
+  },
+  "adlai": {
+    "id": "adlai",
+    "name_cn": "阿德莱",
+    "name_en": "Adlai",
+    "file": "adlai.webp",
+    "source_title": "File:Adlai (S2 HDR portrait).png"
+  },
+  "seed": {
+    "id": "seed",
+    "name_cn": "西德",
+    "name_en": "Seed",
+    "file": "seed.webp",
+    "source_title": "File:Seed (S2 HDR portrait).png"
+  },
+  "mondo": {
+    "id": "mondo",
+    "name_cn": "蒙多",
+    "name_en": "Mondo",
+    "file": "mondo.webp",
+    "source_title": "File:Mondo (S2 HDR portrait).png"
+  },
+  "yuber": {
+    "id": "yuber",
+    "name_cn": "尤巴",
+    "name_en": "Yuber",
+    "file": "yuber.webp",
+    "source_title": "File:Yuber (S2 HDR portrait).png"
+  },
+  "elza": {
+    "id": "elza",
+    "name_cn": "艾尔扎",
+    "name_en": "Elza",
+    "file": "elza.webp",
+    "source_title": "File:Elza (S2 HDR portrait).png"
+  },
+  "gustav": {
+    "id": "gustav",
+    "name_cn": "古斯塔夫",
+    "name_en": "Gustav",
+    "file": "gustav.webp",
+    "source_title": "File:Gustav (S2 HDR portrait).png"
+  },
+  "granmeyer": {
+    "id": "granmeyer",
+    "name_cn": "格兰梅尔",
+    "name_en": "Granmeyer",
+    "file": "granmeyer.webp",
+    "source_title": "File:Granmeyer (S2 HDR portrait).png"
+  }
+}

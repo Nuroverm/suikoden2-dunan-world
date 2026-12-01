@@ -1,0 +1,327 @@
+{
+  "version": "1.0.0",
+  "mapImage": "04_世界观_纹章_地图与封面/Dunan (S2 HDR map).png",
+  "regions": [
+    {
+      "id": "kyaro",
+      "name": "凯洛镇",
+      "en": "Kyaro Town",
+      "faction": "highland",
+      "x": 74.5,
+      "y": 54.0,
+      "type": "town",
+      "desc": "海兰德王国边境的宁静山城，利奥、乔伊与七美共同长大的故乡，玄觉道场与断崖誓言之地所在。"
+    },
+    {
+      "id": "mercenary_fort",
+      "name": "维克多佣兵团砦",
+      "en": "Mercenary Fortress",
+      "faction": "alliance",
+      "x": 65.0,
+      "y": 46.5,
+      "type": "fortress",
+      "desc": "位于都市同盟东境的木石要塞，维克多与弗利克驻守于此，抗击海兰德入侵的前哨。"
+    },
+    {
+      "id": "ryube",
+      "name": "琉贝村",
+      "en": "Ryube Village",
+      "faction": "alliance",
+      "x": 69.5,
+      "y": 42.0,
+      "type": "village",
+      "desc": "紧邻东方森林的边境村庄，旅艺人与猎人往来频繁，也是卢卡·布莱特暴行的惨痛见证。"
+    },
+    {
+      "id": "toto",
+      "name": "托托村",
+      "en": "Toto Village",
+      "faction": "alliance",
+      "x": 60.5,
+      "y": 41.5,
+      "type": "village",
+      "desc": "皮莉卡居住的宁静小村，村后辛达尔遗迹中封印着「始源之纹章」的辉盾与黑刃。"
+    },
+    {
+      "id": "muse",
+      "name": "缪斯市",
+      "en": "Muse City",
+      "faction": "alliance",
+      "x": 54.0,
+      "y": 35.0,
+      "type": "capital",
+      "desc": "乔斯顿都市同盟的盟主之城，宏伟的议事殿堂与石桥林立，由安娜贝尔市长守护。"
+    },
+    {
+      "id": "coronet",
+      "name": "科罗内特镇",
+      "en": "Coronet Town",
+      "faction": "alliance",
+      "x": 58.0,
+      "y": 50.5,
+      "type": "port",
+      "desc": "杜南湖东北岸的港口小镇，由此可乘船横渡杜南湖前往库斯库斯与南窗。"
+    },
+    {
+      "id": "kuskus",
+      "name": "库斯库斯镇",
+      "en": "Kuskus Town",
+      "faction": "alliance",
+      "x": 53.0,
+      "y": 62.5,
+      "type": "port",
+      "desc": "杜南湖南岸繁华的渡口城镇，铁匠铺、酒馆与商旅云集。"
+    },
+    {
+      "id": "south_window",
+      "name": "南窗市",
+      "en": "South Window City",
+      "faction": "alliance",
+      "x": 47.0,
+      "y": 65.5,
+      "type": "city",
+      "desc": "杜南湖南岸的重镇，市长格兰梅尔治理之地，也是前往北窗古城的必经之途。"
+    },
+    {
+      "id": "north_window",
+      "name": "北窗古城（本据地）",
+      "en": "North Window Castle",
+      "faction": "player",
+      "x": 43.0,
+      "y": 58.0,
+      "type": "hq",
+      "desc": "矗立于杜南湖西岸峭壁上的古老湖畔城塞。驱逐涅克洛德后成为新同盟军 108 宿星汇聚的家园！"
+    },
+    {
+      "id": "radat",
+      "name": "拉达特镇",
+      "en": "Radat Town",
+      "faction": "alliance",
+      "x": 58.5,
+      "y": 67.5,
+      "type": "town",
+      "desc": "拥有巨大水闸的运河商镇，传奇军师修隐居于此，侦探与鉴定师也常驻镇中。"
+    },
+    {
+      "id": "lakewest",
+      "name": "湖西镇",
+      "en": "Lakewest Town",
+      "faction": "alliance",
+      "x": 38.5,
+      "y": 53.5,
+      "type": "port",
+      "desc": "杜南湖西端静谧的湖畔小镇，连接双河与绿山的陆路枢纽。"
+    },
+    {
+      "id": "two_river",
+      "name": "双河市",
+      "en": "Two River City",
+      "faction": "alliance",
+      "x": 30.5,
+      "y": 55.0,
+      "type": "city",
+      "desc": "由人类区、狗头人区与翼人区三族共治的水城，跨越冲突缔结盟约的关键舞台。"
+    },
+    {
+      "id": "kobold_village",
+      "name": "狗头人村",
+      "en": "Kobold Village",
+      "faction": "alliance",
+      "x": 27.5,
+      "y": 63.0,
+      "type": "village",
+      "desc": "双河市南方的森林聚落，民风淳朴，守护着古老的独角兽试炼林。"
+    },
+    {
+      "id": "greenhill",
+      "name": "绿山市",
+      "en": "Greenhill City",
+      "faction": "alliance",
+      "x": 33.5,
+      "y": 38.0,
+      "type": "city",
+      "desc": "以新叶学院闻名的学园都市，林荫掩映，战时成为潜伏与解放战的舞台。"
+    },
+    {
+      "id": "forest_village",
+      "name": "森林村",
+      "en": "Forest Village",
+      "faction": "neutral",
+      "x": 26.0,
+      "y": 32.0,
+      "type": "village",
+      "desc": "隐藏在绿山西北深林中的秘境村落，独角兽与奇人异士的栖居地。"
+    },
+    {
+      "id": "matilda",
+      "name": "马蒂尔达骑士领（岩斧城）",
+      "en": "Rockaxe / Matilda",
+      "faction": "alliance",
+      "x": 45.0,
+      "y": 21.5,
+      "type": "fortress",
+      "desc": "杜南最北端的白垩岩要塞，赤、青、白三骑士团驻地，政治暗流与骑士道交锋之处。"
+    },
+    {
+      "id": "highway_village",
+      "name": "高速村",
+      "en": "Highway Village",
+      "faction": "neutral",
+      "x": 38.0,
+      "y": 27.5,
+      "type": "village",
+      "desc": "拉古辛达尔山脚的商道驿站，龙骑士弗奇与剑士汉弗莱曾在此调查岩龙异变。"
+    },
+    {
+      "id": "tinto",
+      "name": "亭托矿山公国",
+      "en": "Tinto Principality",
+      "faction": "neutral",
+      "x": 18.5,
+      "y": 73.5,
+      "type": "city",
+      "desc": "西南群山间的矿业自治邦，由古斯塔夫统治，也是讨伐不死吸血鬼涅克洛德的决战之地。"
+    },
+    {
+      "id": "rockaxe",
+      "name": "拉鲁尼亚（海兰德王都）",
+      "en": "L'Renouille",
+      "faction": "highland",
+      "x": 83.0,
+      "y": 46.0,
+      "type": "capital",
+      "desc": "海兰德王国雄伟的王都，兽之纹章封印于王宫深处，杜南统一战争的最终决战之地。"
+    },
+    {
+      "id": "gregminster",
+      "name": "格雷戈敏斯特（托兰共和国）",
+      "en": "Gregminster",
+      "faction": "neutral",
+      "x": 48.0,
+      "y": 87.5,
+      "type": "capital",
+      "desc": "南方托兰共和国的宏伟首都（前赤月帝国王都），可在此向莱帕特总统求援并邂逅一代传奇英雄。"
+    },
+    {
+      "id": "white_deer",
+      "name": "白鹿亭",
+      "en": "White Deer Inn",
+      "faction": "alliance",
+      "x": 50.0,
+      "y": 43.0,
+      "type": "village",
+      "desc": "缪斯市西侧的温馨旅舍，旅馆后方隐藏着古老的辛达尔遗迹。"
+    },
+    {
+      "id": "crom",
+      "name": "克罗姆村",
+      "en": "Crom Village",
+      "faction": "neutral",
+      "x": 22.5,
+      "y": 78.0,
+      "type": "village",
+      "desc": "亭托领地内的矿工村庄，武道宗师与巧手工匠隐居于此。"
+    },
+    {
+      "id": "wind_cave",
+      "name": "风之洞窟",
+      "en": "Cave of the Wind",
+      "faction": "neutral",
+      "x": 40.5,
+      "y": 62.5,
+      "type": "dungeon",
+      "desc": "南窗西侧狂风呼啸的古老洞窟，曾封存星辰剑，深处徘徊着漆黑骑士佩斯梅加。"
+    }
+  ],
+  "hqFacilities": [
+    { "id": "war_room", "name": "议事大厅", "manager": "shu", "unlockLv": 1, "desc": "军师修与艾普尔筹划军团战、召开同盟军事会议的中枢。" },
+    { "id": "tablet", "name": "宿星石板殿", "manager": "luc", "unlockLv": 1, "desc": "刻录天罡地煞一百零八宿星真名的神秘石板，集齐百八星将唤醒始源之奇迹。" },
+    { "id": "tavern", "name": "蕾奥娜酒馆", "manager": "leona", "unlockLv": 1, "desc": "自由调整 6 人出战小队、与同伴把酒言欢、听取各地流言。" },
+    { "id": "blacksmith", "name": "铁斋锻造屋", "manager": "tessia_tessai", "unlockLv": 2, "desc": "传奇铁匠铁斋坐镇，可将全员武器锤炼至 Lv.16 绝世神兵。" },
+    { "id": "rune_shop", "name": "珍妮纹章屋", "manager": "jeane", "unlockLv": 2, "desc": "神秘美人珍妮主理，为宿星封印、卸除各类纹章。" },
+    { "id": "restaurant", "name": "海耀料理屋", "manager": "hai_yo", "unlockLv": 2, "desc": "解锁经典「料理铁人对决」小剧场，迎战黑龙料理团刺客！" },
+    { "id": "bathhouse", "name": "铁的大浴场", "manager": "tetsu", "unlockLv": 3, "desc": "与同伴泡温泉触发专属暖心闲谈（含利奥、七美、维克多、弗利克等趣味彩蛋）。" },
+    { "id": "detective", "name": "里奇蒙侦探社", "manager": "richmond", "unlockLv": 3, "desc": "硬币侦探为你调查未招募宿星的精准行踪与隐藏生平秘密。" }
+  ],
+  "uniteAttacks": [
+    {
+      "id": "buddy_attack",
+      "name": "好兄弟攻击 (Buddy Attack)",
+      "members": ["riliu", "jowy"],
+      "desc": "利奥与乔伊背靠背突进，双拐与长棍交错连击——全作最经典也最令人泪目的双主角合体技！"
+    },
+    {
+      "id": "family_attack",
+      "name": "家族攻击 (Family Attack)",
+      "members": ["riliu", "nanami"],
+      "desc": "利奥与七美默契无间的玄觉流连打，收尾时七美还会顺手替利奥挡下反击。"
+    },
+    {
+      "id": "cross_attack",
+      "name": "星辰苍雷斩 (Cross Attack)",
+      "members": ["viktor", "flik"],
+      "desc": "维克多的星辰巨剑与弗利克的苍雷剑气交叉劈斩，佣兵团双璧的招牌绝技。"
+    },
+    {
+      "id": "knights_attack",
+      "name": "赤青骑士连击 (Knight Attack)",
+      "members": ["camus", "miklotov"],
+      "desc": "赤骑士烈焰与青骑士疾风交织的马蒂尔达双骑士合击。"
+    },
+    {
+      "id": "pretty_boy_attack",
+      "name": "美男子攻击 (Pretty Boy Attack)",
+      "members": ["flik", "camus", "miklotov"],
+      "desc": "杜南三大美男子并肩挥剑，自带闪耀花瓣特效的华丽全体剑技。"
+    },
+    {
+      "id": "hunter_wolf_attack",
+      "name": "苍狼连携 (Hunter Attack)",
+      "members": ["kinnison", "shiro"],
+      "desc": "基尼森的精准箭矢与白丸的疾风扑击同步发动。"
+    },
+    {
+      "id": "master_pupil_attack",
+      "name": "拳法师徒连击 (Master-Pupil)",
+      "members": ["wakaba", "long_chan_chan"],
+      "desc": "若叶与师父龙缠缠联手施展的狂风骤雨式武术连打。"
+    }
+  ],
+  "trueRunes": [
+    {
+      "id": "bright_shield",
+      "name": "辉盾之纹章 (Bright Shield Rune)",
+      "holder": "利奥 (Riliu)",
+      "side": "始源之纹章 · 左半",
+      "desc": "掌管「守护、治愈与誓言」的圣光之力。宿命注定与黑刃之纹章彼此牵引、自相残杀。"
+    },
+    {
+      "id": "black_sword",
+      "name": "黑刃之纹章 (Black Sword Rune)",
+      "holder": "乔伊 (Jowy)",
+      "side": "始源之纹章 · 右半",
+      "desc": "掌管「斩断、毁灭与背负罪孽」的暗影剑芒。每次解放都在加速蚕食持有者的生命力。"
+    },
+    {
+      "id": "beast_rune",
+      "name": "兽之纹章 (Beast Rune)",
+      "holder": "海兰德王室封印",
+      "side": "27真之纹章之一",
+      "desc": "以鲜血与杀戮为食的狂暴真纹章，卢卡·布莱特企图用缪斯城民的献祭将其唤醒。"
+    },
+    {
+      "id": "blue_moon",
+      "name": "蓝月之纹章 (Blue Moon Rune)",
+      "holder": "塞拉 (Sierra)",
+      "side": "27真之纹章之一",
+      "desc": "孕育吸血鬼一族的苍蓝月光纹章，赋予不死之身却也带来永世孤寂。"
+    },
+    {
+      "id": "true_wind",
+      "name": "真风之纹章 (True Wind Rune)",
+      "holder": "路克 (Luc)",
+      "side": "五大元素真纹章",
+      "desc": "寄宿在少年路克体内的狂风法则，令他背负着常人难以理解的未来焦虑。"
+    }
+  ]
+}

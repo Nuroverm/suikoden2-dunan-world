@@ -1,0 +1,23 @@
+=== SillyTavern 正则脚本配置（遵循「只定位、不解析」原则）===
+正则名称：[界面] 杜南大世界游戏 HUD 渲染
+查找正则：<StatusPlaceHolderImpl\s*/>
+作用范围：仅 AI 输出（Display Only / 仅前端显示，不发给大模型）
+
+--- 【方案 A：本地预览 / Live Server 调试写法】---
+```
+<body>
+<script>
+$('body').load('http://127.0.0.1:5500/frontend/dunan_hud.html')
+</script>
+</body>
+```
+
+--- 【方案 B：GitHub + testingcf.jsdelivr.net 正式发布写法（推荐）】---
+（将 {GH_USER} 与 {GH_REPO} 替换为你的 GitHub 仓库地址）
+```
+<body>
+<script>
+$('body').load('https://testingcf.jsdelivr.net/gh/{GH_USER}/{GH_REPO}/frontend/dunan_hud.html')
+</script>
+</body>
+```
