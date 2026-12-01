@@ -69,13 +69,14 @@ def test_card_structure_and_worldbook(card):
     assert card["spec"] == "chara_card_v3"
     assert len(data["description"]) > 2500, "Core description too short"
 
-    # Greetings check
-    assert "<StatusPlaceHolderImpl/>" in data["first_mes"], "first_mes missing HUD placeholder"
-    alts = data["alternate_greetings"]
-    assert len(alts) == 3, f"Expected 3 alternate greetings, got {len(alts)}"
-    for i, g in enumerate(alts):
-        assert "<StatusPlaceHolderImpl/>" in g, f"alternate_greeting[{i}] missing HUD placeholder"
-    print(f"[PASS] Greetings valid (1 primary + {len(alts)} alternates, all with HUD placeholder)")
+    # Greetings check (HUD placeholder + <Theater> dialogue block + <update> initPatch)
+    all_greetings = [data["first_mes"]] + data["alternate_greetings"]
+    assert len(all_greetings) == 4, f"Expected 4 greetings, got {len(all_greetings)}"
+    for i, g in enumerate(all_greetings):
+        assert "<StatusPlaceHolderImpl/>" in g, f"greeting[{i}] missing HUD placeholder"
+        assert "<Theater>" in g and "</Theater>" in g, f"greeting[{i}] missing <Theater> block"
+        assert "<update>" in g and "</update>" in g, f"greeting[{i}] missing <update> initPatch"
+    print(f"[PASS] Greetings valid (4 greetings: all with <Theater> portrait dialogue + HUD + <update>)")
 
     # Worldbook check
     entries = data["character_book"]["entries"]
