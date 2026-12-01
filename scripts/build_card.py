@@ -251,7 +251,7 @@ def build_card_payload():
         "system_prompt": "",
         "post_history_instructions": (
             "严禁替 {{user}}（利奥）抢话或代做决定；严禁使用AI八股腔与腐向矫情套路；"
-            "保持青春直率与爱恨交加的真实情感张力；主要角色对话务必用 <Theater>{角色名(情绪|站位)} 台词</Theater> 触发游戏头像对话框（严禁代写利奥台词）；"
+            "保持青春直率与爱恨交加的真实情感张力；主要角色对话务必用 <Theater>{角色名(情绪)} 台词</Theater> 触发游戏头像对话框（严禁代写利奥台词，不写L2D/站位指令）；"
             "每次回复末尾务必输出 <StatusPlaceHolderImpl/> 并紧随精简标准 JSON 的 <update> 增量块。"
         ),
         "alternate_greetings": alt_greetings,
